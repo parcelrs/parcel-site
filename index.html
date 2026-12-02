@@ -184,6 +184,14 @@ details.talks td:first-child { color: var(--ink); font-weight: 600; width: 40%; 
 .term .copy:hover { background: rgba(255,255,255,.22); }
 .panel[hidden] { display: none; }
 .get .note { color: rgba(255,255,255,.75); font-size: 14px; margin-top: 16px; }
+.get .dl { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; margin-top: 30px; }
+.btn.white { background: #fff; color: var(--blue); border-color: #fff; }
+.btn.white:hover { background: rgba(255,255,255,.88); }
+.get .dl-meta { font: 13px/1.4 var(--mono); color: rgba(255,255,255,.8); }
+.get .first-open { margin-top: 18px; max-width: 640px; font-size: 15px; line-height: 1.55; color: rgba(255,255,255,.85); }
+.get .first-open b { color: #fff; }
+.get .from-src { margin: 56px 0 0; font-size: 20px; letter-spacing: -.01em; }
+.get .sub.sm { font-size: 16px; margin-top: 6px; }
 
 footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; justify-content: space-between; padding: 30px 0 40px; font-size: 14px; color: var(--ink-3); }
 footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
@@ -348,7 +356,7 @@ footer a:hover { color: var(--ink); }
       <a class="btn primary" href="#get">Get Parcel, it's free</a>
       <a class="btn" href="https://github.com/parcelrs/parcel"><svg><use href="#i-github"/></svg>View source</a>
     </div>
-    <p class="fine">Open source (MIT) · No account · No tracking</p>
+    <p class="fine">Beta for Apple silicon Macs · Open source (MIT) · No account · No tracking</p>
     </div>
     <div class="hero-art">
     <div class="stage-wrap" id="stage-wrap" aria-label="FTP client, Git app, Terminal, Deploy and AI agents, packed into one Parcel">
@@ -575,7 +583,14 @@ footer a:hover { color: var(--ink); }
 <div class="get" id="get">
   <div class="wrap">
     <h2>Get Parcel.</h2>
-    <p class="sub">Free and open source. Ready-made downloads are coming soon; for now it takes three commands and <a href="https://rustup.rs">Rust</a>.</p>
+    <p class="sub">Free and open source. The first beta is out for Macs with Apple silicon.</p>
+    <div class="dl">
+      <a class="btn white" href="https://github.com/parcelrs/parcel/releases/latest/download/Parcel-aarch64-apple-darwin.zip"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>Download for Mac</a>
+      <span class="dl-meta">1.0 beta 1 · Apple silicon · <a href="https://github.com/parcelrs/parcel/releases/latest">Release notes</a></span>
+    </div>
+    <p class="first-open"><b>The first time you open it</b>, macOS stops it, because the app isn't notarized yet. Open System Settings › Privacy &amp; Security, scroll down and press <b>Open Anyway</b>. After that it opens like any other app.</p>
+    <h3 class="from-src">Or build it from source</h3>
+    <p class="sub sm">For Intel Macs, Linux and Windows. It takes three commands and <a href="https://rustup.rs">Rust</a>.</p>
     <div class="tabs" role="tablist" id="os-tabs">
       <button role="tab" aria-selected="true" data-os="mac">macOS</button>
       <button role="tab" aria-selected="false" data-os="linux">Linux</button>
