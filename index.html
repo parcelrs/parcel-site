@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parcel: write it, merge it, ship it</title>
+<meta name="description" content="Parcel is a native app for your projects: servers, deploys, git history and the coding agents that work in them, side by side. Open source, written in Rust.">
+<meta property="og:title" content="Parcel: write it, merge it, ship it">
+<meta property="og:description" content="One native home for your projects: servers, deploys, git and coding agents, side by side. Open source, written in Rust.">
+<meta property="og:image" content="assets/banner.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2ecdf">
+<link rel="icon" type="image/png" href="assets/Parcel-128.png">
+<link rel="apple-touch-icon" href="assets/Parcel-128.png">
+<style>
+:root {
+  --paper: #f2ecdf;
+  --paper-2: #e9e1d0;
+  --sheet: #fffdf7;
+  --ink: #1b1a17;
+  --ink-2: #4a4740;
+  --ink-3: #7a7568;
+  --blue: #2457d6;
+  --blue-soft: #d9e3fb;
+  --green: #1f7a46;
+  --yellow: #ffd84d;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --line: 2px solid var(--ink);
+  --shadow: 5px 5px 0 var(--ink);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: var(--ink); background: var(--paper);
+  font: 16px/1.6 var(--sans);
+  background-image: radial-gradient(rgba(27,26,23,.13) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+}
+a { color: var(--blue); text-underline-offset: 3px; }
+img { max-width: 100%; height: auto; display: block; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+code, kbd, pre, .mono { font-family: var(--mono); }
+code { font-size: .88em; background: var(--paper-2); border: 1px solid rgba(27,26,23,.25); padding: 0 5px; border-radius: 3px; }
+
+/* Menu bar */
+.menubar { background: var(--sheet); border-bottom: var(--line); position: sticky; top: 0; z-index: 10; }
+.menubar .wrap { display: flex; align-items: center; height: 44px; gap: 2px; }
+.menubar a { color: var(--ink); text-decoration: none; font-size: 14px; padding: 4px 10px; }
+.menubar a:hover { background: var(--ink); color: var(--sheet); }
+.menubar .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; padding-left: 0; margin-right: 10px; }
+.menubar .brand:hover { background: none; color: var(--ink); }
+.menubar .brand img { width: 22px; height: 22px; }
+.menubar .right { margin-left: auto; display: flex; gap: 2px; }
+@media (max-width: 680px) { .menubar .hide-sm { display: none; } }
+
+/* Window chrome */
+.win { background: var(--sheet); border: var(--line); box-shadow: var(--shadow); }
+.win > .title { display: flex; align-items: center; gap: 10px; height: 30px; padding: 6px 8px; border-bottom: var(--line); font: 600 13px/1 var(--mono);
+  background: var(--sheet) repeating-linear-gradient(180deg, transparent 0 2px, var(--ink) 2px 3px) content-box; }
+.win > .title span { background: var(--sheet); padding: 0 10px; margin: 0 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win > .title .box { width: 14px; height: 14px; border: var(--line); background: var(--sheet); flex: none; box-shadow: 0 0 0 3px var(--sheet); }
+.win > .title::after { content: ""; width: 14px; flex: none; }
+.win > .body { padding: 24px; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; font: 600 15px/1 var(--sans); color: var(--ink); text-decoration: none; background: var(--sheet); border: var(--line); border-radius: 6px; box-shadow: 3px 3px 0 var(--ink); cursor: pointer; }
+.btn:hover { background: var(--paper-2); }
+.btn:active { box-shadow: none; transform: translate(3px, 3px); }
+.btn.primary { background: var(--blue); color: #fff; }
+.btn.primary:hover { background: #1d4bbd; }
+.btn svg { width: 17px; height: 17px; }
+
+/* Hero */
+.hero { padding: 64px 0 0; }
+.hero-grid { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; }
+.hero .icon { width: 128px; height: 128px; }
+.tag { display: inline-block; font: 600 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; background: var(--yellow); border: var(--line); padding: 5px 8px; margin-bottom: 14px; }
+h1 { font: 800 clamp(40px, 6.4vw, 72px)/1 var(--sans); letter-spacing: -.03em; margin: 0; }
+h1 mark { background: none; color: var(--blue); }
+.lede { font-size: clamp(17px, 2vw, 20px); color: var(--ink-2); max-width: 760px; margin: 26px 0 28px; }
+.cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.meta { font: 13px/1.5 var(--mono); color: var(--ink-3); margin-top: 18px; }
+@media (max-width: 640px) { .hero-grid { grid-template-columns: 1fr; gap: 8px; } .hero .icon { width: 88px; height: 88px; } }
+
+.shot { margin-top: 48px; border: var(--line); border-radius: 12px; box-shadow: 8px 8px 0 var(--ink); overflow: hidden; background: #ececec; }
+.shot img { width: 100%; }
+.caption { font: 13px/1.5 var(--mono); color: var(--ink-3); margin-top: 16px; }
+
+/* Sections */
+section { padding-top: 96px; }
+.label { font: 600 13px/1 var(--mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px; }
+.label::before { content: "§ "; color: var(--blue); }
+h2 { font: 800 clamp(30px, 4vw, 44px)/1.08 var(--sans); letter-spacing: -.02em; margin: 0 0 14px; }
+.sub { color: var(--ink-2); font-size: 18px; max-width: 700px; margin: 0 0 36px; }
+
+/* Two columns */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+@media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+
+/* Ship card */
+.steps { list-style: none; margin: 0; padding: 0; font: 15px/1 var(--mono); }
+.steps li { display: flex; align-items: center; gap: 12px; padding: 11px 8px; border-bottom: 1px dashed rgba(27,26,23,.3); }
+.steps li:last-child { border-bottom: 0; }
+.steps .n { color: var(--ink-3); width: 22px; }
+.steps .cb { width: 16px; height: 16px; border: var(--line); display: grid; place-items: center; font-size: 11px; font-weight: 700; flex: none; font-style: normal; }
+.steps li.done .cb::after { content: "✓"; }
+.steps li.done { color: var(--ink-3); }
+.steps li.now { background: var(--blue-soft); font-weight: 600; }
+.steps li.now .cb { background: var(--blue); border-color: var(--blue); }
+.steps li .go { margin-left: auto; font-size: 12px; border: 1.5px solid var(--ink); padding: 4px 7px; background: var(--sheet); }
+.aside p { color: var(--ink-2); margin: 0 0 16px; }
+.aside ul { margin: 0; padding-left: 20px; color: var(--ink-2); }
+.aside li { margin-bottom: 10px; }
+.aside b { color: var(--ink); }
+
+/* Feature windows */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+.feat ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.feat li { padding-left: 22px; position: relative; color: var(--ink-2); }
+.feat li::before { content: "▸"; position: absolute; left: 0; color: var(--blue); }
+.feat li b { color: var(--ink); }
+
+.agents { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.agents span { font: 13px/1 var(--mono); border: 1.5px solid var(--ink); background: var(--sheet); padding: 7px 10px; }
+.agents .lead { border: 0; background: none; padding-left: 0; color: var(--ink-3); }
+
+/* Relay */
+.ascii { font: 13px/1.2 var(--mono); margin: 0; overflow-x: auto; color: var(--ink); white-space: pre; }
+.ascii .k { color: var(--green); font-weight: 600; }
+.ascii .d { color: var(--ink-3); }
+.checks { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 14px; }
+.checks li { padding-left: 34px; position: relative; color: var(--ink-2); }
+.checks li::before { content: "[✓]"; position: absolute; left: 0; font: 600 13px/1.9 var(--mono); color: var(--green); }
+.checks b { color: var(--ink); }
+
+/* Table */
+.tbl { width: 100%; border-collapse: collapse; background: var(--sheet); border: var(--line); box-shadow: var(--shadow); font-size: 15px; }
+.tbl th, .tbl td { text-align: left; padding: 12px 16px; border-bottom: 1px solid rgba(27,26,23,.25); vertical-align: top; }
+.tbl th { font: 600 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; background: var(--paper-2); border-bottom: var(--line); }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td { color: var(--ink-2); }
+.tbl td:first-child { font-weight: 600; width: 38%; color: var(--ink); }
+
+/* Install */
+.tabs { display: flex; position: relative; z-index: 1; margin-bottom: -2px; }
+.tabs button { font: 600 14px/1 var(--mono); padding: 10px 16px; border: var(--line); border-bottom: 0; background: var(--paper-2); color: var(--ink-2); cursor: pointer; margin-right: -2px; border-radius: 6px 6px 0 0; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { background: #15140f; color: #f2ecdf; }
+.term { position: relative; background: #15140f; color: #e8e2d2; border: var(--line); box-shadow: var(--shadow); }
+.term pre { margin: 0; padding: 22px; font: 14px/1.8 var(--mono); overflow-x: auto; }
+.term .p { color: var(--yellow); user-select: none; }
+.term .c { color: #8f8a7c; }
+.term .copy { position: absolute; top: 10px; right: 10px; font: 600 12px/1 var(--mono); padding: 7px 10px; background: #f2ecdf; color: var(--ink); border: 0; cursor: pointer; }
+.term .copy:hover { background: var(--yellow); }
+.panel[hidden] { display: none; }
+.note { color: var(--ink-3); font: 13px/1.6 var(--mono); margin-top: 18px; }
+
+/* Keys */
+.keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); border: var(--line); background: var(--sheet); box-shadow: var(--shadow); overflow: hidden; }
+.key { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-right: 1px solid rgba(27,26,23,.25); border-bottom: 1px solid rgba(27,26,23,.25); font-size: 14px; color: var(--ink-2); margin: 0 -1px -1px 0; }
+kbd { font-size: 13px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-bottom-width: 3px; border-radius: 4px; padding: 1px 7px; white-space: nowrap; }
+
+/* Closing */
+.closing { margin-top: 110px; }
+.closing .body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 34px; }
+.closing h2 { margin: 0 0 6px; }
+.closing p { margin: 0; color: var(--ink-2); max-width: 560px; }
+
+footer { margin-top: 80px; border-top: var(--line); background: var(--sheet); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; justify-content: space-between; padding: 22px 0; font: 13px/1.5 var(--mono); color: var(--ink-3); }
+footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
+footer a { color: var(--ink); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+</svg>
+
+<nav class="menubar">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/Parcel-128.png" alt="">Parcel</a>
+    <a href="#ship" class="hide-sm">Ship</a>
+    <a href="#features" class="hide-sm">Features</a>
+    <a href="#phone" class="hide-sm">Phone</a>
+    <a href="#privacy" class="hide-sm">Privacy</a>
+    <div class="right">
+      <a href="#install">Install</a>
+      <a href="https://github.com/parcelrs/parcel">GitHub ↗</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <img class="icon" src="assets/Parcel-1024.png" alt="Parcel app icon" width="128" height="128">
+      <div>
+        <div class="tag">Open source · MIT · Rust</div>
+        <h1>Write it, merge it,<br><mark>ship it.</mark></h1>
+      </div>
+    </div>
+    <p class="lede">One native home for your projects: the servers they run on, the places they deploy to, their git history and the coding agents that work in them, side by side.</p>
+    <div class="cta">
+      <a class="btn primary" href="#install">Get Parcel</a>
+      <a class="btn" href="https://github.com/parcelrs/parcel"><svg><use href="#i-github"/></svg>Source on GitHub</a>
+    </div>
+    <p class="meta">macOS first. Windows and Linux are in the code and on the way. No account, no telemetry.</p>
+
+    <div class="shot">
+      <img src="img/app.png" alt="Parcel showing a project dashboard with its apps, servers and git changes" width="2400" height="1452">
+    </div>
+    <p class="caption">↑ A project in Parcel: its apps and dev servers, the servers it deploys to, and what changed in git.</p>
+  </div>
+</header>
+
+<section id="ship">
+  <div class="wrap">
+    <div class="label">Ship</div>
+    <h2>One button from change to production.</h2>
+    <p class="sub">The ship card under Changes walks the branch forward one step at a time and always shows the next thing to do.</p>
+    <div class="cols">
+      <div class="win">
+        <div class="title"><i class="box"></i><span>Ship · checkout-apple-pay</span></div>
+        <div class="body" style="padding:8px 14px">
+          <ol class="steps">
+            <li class="done"><span class="n">01</span><i class="cb"></i>Commit &amp; push</li>
+            <li class="done"><span class="n">02</span><i class="cb"></i>Resolve conflicts</li>
+            <li class="done"><span class="n">03</span><i class="cb"></i>Create pull request</li>
+            <li class="now"><span class="n">04</span><i class="cb"></i>Fix CI<span class="go">Run ↵</span></li>
+            <li><span class="n">05</span><i class="cb"></i>Answer review comments</li>
+            <li><span class="n">06</span><i class="cb"></i>Update from base</li>
+            <li><span class="n">07</span><i class="cb"></i>Merge</li>
+            <li><span class="n">08</span><i class="cb"></i>Deploy</li>
+            <li><span class="n">09</span><i class="cb"></i>Clean up</li>
+          </ol>
+        </div>
+      </div>
+      <div class="aside">
+        <p>Each step goes to the agent or dialog you pick in <b>Settings › Actions</b>: let an agent fix a failing check, answer review comments yourself, then deploy to the target the project already has.</p>
+        <ul>
+          <li><b>Deploy targets are found for you:</b> Cloudflare Wrangler and Pages, Vercel, Netlify, Firebase, Fly, Render, Heroku, Railway, Supabase, Convex and Docker Compose, with their environments and commands.</li>
+          <li><b>Or upload straight to a server</b> over SFTP, FTP or FTPS: only what changed.</li>
+          <li><b>Worktrees</b> sit under each project, so one branch can ship while you keep working on another.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="label">Features</div>
+    <h2>From the first line to the server.</h2>
+    <p class="sub">No jumping between an FTP client, a git GUI, a terminal and five deploy dashboards.</p>
+    <div class="grid2">
+      <div class="win feat">
+        <div class="title"><i class="box"></i><span>Servers</span></div>
+        <div class="body"><ul>
+          <li><b>SFTP, FTP and FTPS built in.</b> Upload what changed, browse and edit remote files, drag and drop, search on the server.</li>
+          <li><b>Password, key, passphrase or SSH agent.</b> Host keys are verified; passwords are saved only if you choose to.</li>
+          <li><b>Bring your connections</b> from Transmit, FileZilla, ForkLift, Cyberduck, WinSCP and <code>~/.ssh/config</code>, or from <code>.vscode/sftp.json</code>.</li>
+        </ul></div>
+      </div>
+      <div class="win feat">
+        <div class="title"><i class="box"></i><span>Review</span></div>
+        <div class="body"><ul>
+          <li><b>Every changed file as a card,</b> unified or side by side. Stage, unstage or revert a single hunk.</li>
+          <li><b>Tick files off as seen;</b> the toolbar counts what is left.</li>
+          <li><b>History</b> with pushed / unpushed filters, a commit graph, and undo of a commit or of one file's change.</li>
+        </ul></div>
+      </div>
+      <div class="win feat">
+        <div class="title"><i class="box"></i><span>Agents</span></div>
+        <div class="body"><ul>
+          <li><b>Your coding agents in terminal tabs,</b> each picking its conversation up where it was left.</li>
+          <li><b>Status at a glance:</b> working, waiting for you, idle. Notifications that don't flood.</li>
+          <li><b>Spend per project and worktree,</b> worked out from the agents' own logs on your computer.</li>
+        </ul></div>
+      </div>
+      <div class="win feat">
+        <div class="title"><i class="box"></i><span>Around the work</span></div>
+        <div class="body"><ul>
+          <li><b>A project dashboard</b> with the apps in each folder and their dev servers: start, stop, ports.</li>
+          <li><b>A menu-bar monitor</b> of everything running, and the disk space developer tools left behind.</li>
+          <li><b>Import your projects</b> from VS Code, Cursor, JetBrains, Zed, Sublime, SourceTree, Local, Herd, DDEV and more, or scan any folder. You pick what comes in.</li>
+        </ul></div>
+      </div>
+    </div>
+    <div class="agents" aria-label="Agents Parcel runs">
+      <span class="lead">Runs:</span>
+      <span>Claude Code</span><span>Codex</span><span>Gemini</span><span>OpenCode</span><span>Copilot</span><span>Cursor</span><span>Droid</span><span>Qwen Code</span><span>Kimi</span><span>Grok</span><span>Antigravity</span><span>Kiro</span>
+    </div>
+  </div>
+</section>
+
+<section id="phone">
+  <div class="wrap">
+    <div class="label">Phone companion</div>
+    <h2>Your own server, nobody in the middle.</h2>
+    <p class="sub">Answer your agents from your phone through a small relay that <em>you</em> run. There is no hosted service, no account and no default address.</p>
+    <div class="cols">
+      <div class="win">
+        <div class="title"><i class="box"></i><span>relay.txt</span></div>
+        <div class="body">
+<pre class="ascii">┌────────────┐      ┌────────────┐      ┌────────────┐
+│ your Mac   │─────▶│ your relay │◀─────│ your phone │
+│            │      │            │      │            │
+│ Parcel     │      │ sees only  │      │ prompts &amp;  │
+│ holds key  │      │ ciphertext │      │ holds key  │
+└────────────┘      └────────────┘      └────────────┘
+
+<span class="k">AES-256-GCM, end to end.</span>
+<span class="d">Both sides connect out; nothing listens on your Mac.</span></pre>
+        </div>
+      </div>
+      <div class="aside">
+        <ul class="checks">
+          <li><b>End-to-end encrypted.</b> The key lives on your computer and your phone only.</li>
+          <li><b>Nothing listens on your Mac.</b> Both sides connect out to the relay.</li>
+          <li><b>One small program that keeps no data.</b> Nobody can read the traffic, switch it off or put a price on it.</li>
+        </ul>
+        <a class="btn" href="https://github.com/parcelrs/parcel/blob/main/relay/README.md">Relay setup guide →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <div class="label">Privacy</div>
+    <h2>No telemetry. No account.</h2>
+    <p class="sub">Parcel never reads another app's sign-in or token. This is every place it talks to:</p>
+    <div style="overflow-x:auto; padding: 0 6px 6px 0">
+      <table class="tbl">
+        <thead><tr><th>What</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Your servers</td><td>SFTP / FTP / SSH, the ones you set up</td></tr>
+          <tr><td>GitHub</td><td>Pull requests, checks and releases, through <code>gh</code> and the API</td></tr>
+          <tr><td>Parcel's GitHub releases</td><td>The signed update manifest and downloads</td></tr>
+          <tr><td>npm and the agents' release pages</td><td>Update notices for the CLI tools you have installed</td></tr>
+          <tr><td><code>models.dev</code></td><td>Model prices, for spend</td></tr>
+          <tr><td>Your relay, if you set one up</td><td>The phone companion</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="label">Install</div>
+    <h2>Build it from source.</h2>
+    <p class="sub">Prebuilt, signed releases are coming soon. Until then you need <a href="https://rustup.rs">Rust</a> 1.85 or newer.</p>
+    <div class="tabs" role="tablist" id="os-tabs">
+      <button role="tab" aria-selected="true" data-os="mac">macOS</button>
+      <button role="tab" aria-selected="false" data-os="linux">Linux</button>
+      <button role="tab" aria-selected="false" data-os="win">Windows</button>
+    </div>
+    <div class="panel" data-os="mac">
+      <div class="term"><button class="copy">Copy</button>
+<pre><span class="p">$ </span>git clone https://github.com/parcelrs/parcel.git
+<span class="p">$ </span>cd parcel
+<span class="c"># builds Parcel.app into ~/Applications (or any folder you name)</span>
+<span class="p">$ </span>./scripts/bundle-macos.sh "$HOME/Applications"</pre></div>
+    </div>
+    <div class="panel" data-os="linux" hidden>
+      <div class="term"><button class="copy">Copy</button>
+<pre><span class="c"># Ubuntu: the libraries GPUI builds against</span>
+<span class="p">$ </span>sudo apt install build-essential pkg-config libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev libxcb1-dev libvulkan-dev libssl-dev
+<span class="p">$ </span>git clone https://github.com/parcelrs/parcel.git
+<span class="p">$ </span>cd parcel
+<span class="p">$ </span>cargo run --release</pre></div>
+    </div>
+    <div class="panel" data-os="win" hidden>
+      <div class="term"><button class="copy">Copy</button>
+<pre><span class="p">&gt; </span>git clone https://github.com/parcelrs/parcel.git
+<span class="p">&gt; </span>cd parcel
+<span class="p">&gt; </span>cargo run --release</pre></div>
+    </div>
+    <p class="note">macOS is where Parcel is built and tested. Windows and Linux are written for and built in CI, but young: reports and fixes are very welcome.</p>
+  </div>
+</section>
+
+<section id="keys">
+  <div class="wrap">
+    <div class="label">Keyboard</div>
+    <h2>The common path is one key.</h2>
+    <p class="sub">On Windows and Linux, <kbd>⌘</kbd> is <kbd>Ctrl</kbd>.</p>
+    <div class="keys">
+      <div class="key">Search everything <kbd>⌘K</kbd></div>
+      <div class="key">Open folder <kbd>⌘O</kbd></div>
+      <div class="key">New connection <kbd>⌘N</kbd></div>
+      <div class="key">New terminal <kbd>⌘T</kbd></div>
+      <div class="key">Previous / next project <kbd>⌥⌘↑ ⌥⌘↓</kbd></div>
+      <div class="key">Next session waiting for you <kbd>⌥⌘↩</kbd></div>
+      <div class="key">Toggle terminal <kbd>⌃`</kbd></div>
+      <div class="key">Left / right panel <kbd>⌘B ⌥⌘B</kbd></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap closing">
+  <div class="win">
+    <div class="title"><i class="box"></i><span>README</span></div>
+    <div class="body">
+      <div>
+        <h2>Ship from one place.</h2>
+        <p>Parcel is free and open source under the MIT licence. Issues, ideas and pull requests are welcome.</p>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="#install">Get Parcel</a>
+        <a class="btn" href="https://github.com/parcelrs/parcel"><svg><use href="#i-github"/></svg>GitHub</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Parcel · MIT · © <a href="https://insya.com">Insya</a></span>
+    <nav>
+      <a href="https://github.com/parcelrs/parcel">GitHub</a>
+      <a href="https://github.com/parcelrs/parcel/issues">Issues</a>
+      <a href="https://github.com/parcelrs/parcel/blob/main/CONTRIBUTING.md">Contributing</a>
+      <a href="https://github.com/parcelrs/parcel/blob/main/SECURITY.md">Security</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // OS tabs: start on the visitor's system.
+  const btns = [...document.querySelectorAll('#os-tabs button')];
+  const pick = os => {
+    btns.forEach(b => b.setAttribute('aria-selected', b.dataset.os === os));
+    document.querySelectorAll('.panel').forEach(p => p.hidden = p.dataset.os !== os);
+  };
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.os)));
+  const ua = navigator.userAgent;
+  pick(/Windows/.test(ua) ? 'win' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : 'mac');
+
+  // Copy the commands without prompts and comments.
+  document.querySelectorAll('.term .copy').forEach(btn => btn.addEventListener('click', async () => {
+    const text = [...btn.parentElement.querySelector('pre').childNodes]
+      .filter(n => !(n.classList && (n.classList.contains('p') || n.classList.contains('c'))))
+      .map(n => n.textContent).join('')
+      .split('\n').map(l => l.trim()).filter(Boolean).join('\n');
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+    catch { btn.textContent = 'Select to copy'; }
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  }));
+})();
+</script>
+</body>
+</html>
