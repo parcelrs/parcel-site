@@ -53,6 +53,8 @@ code { font: .88em var(--mono); background: var(--bg-2); padding: 1px 5px; borde
 .btn.primary:hover { background: #2b2b2b; }
 .btn svg { width: 18px; height: 18px; }
 .btn.sm { height: 38px; padding: 0 16px; font-size: 14px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn.sm svg { width: 16px; height: 16px; }
 
 /* Real screenshots */
 #look .seg { position: relative; display: inline-flex; gap: 2px; padding: 3px; margin-top: 26px; background: var(--bg-2); border-radius: 999px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
@@ -486,11 +488,12 @@ footer a:hover { color: var(--ink); }
       <div class="notes">
         <div><b>Through a relay you run yourself.</b> Parcel connects out to your own small server and the phone connects there too. No hosted service, no account, nothing listening on your Mac.</div>
         <div><b>Encrypted end to end</b> (AES-256-GCM) with a key made when you pair by QR code. The relay passes on bytes it can't read and keeps nothing.</div>
+        <div><b>Open source too</b> (MIT, Swift). You build it with your own Apple developer team. It works fully while it is open; alerts with the app closed need your relay to send them with a push key from that same team.</div>
       </div>
       <div class="relay-line relay-col" style="margin-top:26px">
         <div><b>Parcel on your Mac</b><span class="dash"></span><b>Your relay</b><span class="dash"></span><b>iPhone</b></div>
       </div>
-      <p style="margin-top:22px"><a class="btn sm" href="https://github.com/parcelrs/parcel/blob/main/relay/README.md">Set up your relay →</a></p>
+      <p class="btn-row" style="margin-top:22px"><a class="btn sm" href="https://github.com/parcelrs/parcel/blob/main/relay/README.md">Set up your relay →</a> <a class="btn sm" href="https://github.com/parcelrs/parcel-phone"><svg><use href="#i-github"/></svg>The iPhone app</a></p>
     </div>
     <div class="phone-pair">
       <div class="phone glow" style="border-radius:44px">
@@ -583,7 +586,7 @@ footer a:hover { color: var(--ink); }
     <div class="panel" data-os="linux" hidden>
       <div class="term"><button class="copy">Copy</button>
 <pre><span class="c"># Ubuntu: libraries it builds against</span>
-<span class="p">$ </span>sudo apt install build-essential pkg-config libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev libxcb1-dev libvulkan-dev libssl-dev
+<span class="p">$ </span>sudo apt install build-essential pkg-config libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev libxcb1-dev libvulkan-dev libssl-dev libgtk-3-dev libayatana-appindicator3-dev libxdo-dev libdbus-1-dev
 <span class="p">$ </span>git clone https://github.com/parcelrs/parcel.git
 <span class="p">$ </span>cd parcel
 <span class="p">$ </span>cargo run --release</pre></div>
@@ -594,7 +597,7 @@ footer a:hover { color: var(--ink); }
 <span class="p">&gt; </span>cd parcel
 <span class="p">&gt; </span>cargo run --release</pre></div>
     </div>
-    <p class="note">Made and tested on macOS. Windows and Linux builds are newer; reports are very welcome.</p>
+    <p class="note">Made and tested on macOS. Windows and Linux are checked by CI only for now; reports are very welcome. On Linux the GTK 3 and AppIndicator libraries are for the tray icon.</p>
   </div>
 </div>
 
