@@ -3,360 +3,571 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Parcel: write it, merge it, ship it</title>
-<meta name="description" content="Parcel is a native app for your projects: servers, deploys, git history and the coding agents that work in them, side by side. Open source, written in Rust.">
-<meta property="og:title" content="Parcel: write it, merge it, ship it">
-<meta property="og:description" content="One native home for your projects: servers, deploys, git and coding agents, side by side. Open source, written in Rust.">
+<title>Parcel: your code, servers and deploys in one app</title>
+<meta name="description" content="Parcel is a free desktop app for developers: see what changed in your code, upload it to your server or deploy it, and run your AI coding agents, all in one window.">
+<meta property="og:title" content="Parcel: your code, servers and deploys in one app">
+<meta property="og:description" content="FTP client + Git app + Terminal + Deploy dashboard = Parcel. Free and open source.">
 <meta property="og:image" content="assets/banner.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f2ecdf">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="assets/Parcel-128.png">
 <link rel="apple-touch-icon" href="assets/Parcel-128.png">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')</script>
 <style>
 :root {
-  --paper: #f2ecdf;
-  --paper-2: #e9e1d0;
-  --sheet: #fffdf7;
-  --ink: #1b1a17;
-  --ink-2: #4a4740;
-  --ink-3: #7a7568;
-  --blue: #2457d6;
-  --blue-soft: #d9e3fb;
-  --green: #1f7a46;
-  --yellow: #ffd84d;
+  --bg: #ffffff;
+  --bg-2: #f4f4f1;
+  --ink: #111111;
+  --ink-2: #4b4b4b;
+  --ink-3: #8a8a85;
+  --rule: #e3e3de;
+  --blue: #1f4fff;
+  --blue-2: #e8eeff;
+  --orange: #ff5a1f;
+  --green: #12a150;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --line: 2px solid var(--ink);
-  --shadow: 5px 5px 0 var(--ink);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; color: var(--ink); background: var(--paper);
-  font: 16px/1.6 var(--sans);
-  background-image: radial-gradient(rgba(27,26,23,.13) 1px, transparent 1.2px);
-  background-size: 14px 14px;
-}
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--sans); }
 a { color: var(--blue); text-underline-offset: 3px; }
 img { max-width: 100%; height: auto; display: block; }
-.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
-code, kbd, pre, .mono { font-family: var(--mono); }
-code { font-size: .88em; background: var(--paper-2); border: 1px solid rgba(27,26,23,.25); padding: 0 5px; border-radius: 3px; }
+.wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+code { font: .88em var(--mono); background: var(--bg-2); padding: 1px 5px; border-radius: 4px; }
 
-/* Menu bar */
-.menubar { background: var(--sheet); border-bottom: var(--line); position: sticky; top: 0; z-index: 10; }
-.menubar .wrap { display: flex; align-items: center; height: 44px; gap: 2px; }
-.menubar a { color: var(--ink); text-decoration: none; font-size: 14px; padding: 4px 10px; }
-.menubar a:hover { background: var(--ink); color: var(--sheet); }
-.menubar .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; padding-left: 0; margin-right: 10px; }
-.menubar .brand:hover { background: none; color: var(--ink); }
-.menubar .brand img { width: 22px; height: 22px; }
-.menubar .right { margin-left: auto; display: flex; gap: 2px; }
-@media (max-width: 680px) { .menubar .hide-sm { display: none; } }
-
-/* Window chrome */
-.win { background: var(--sheet); border: var(--line); box-shadow: var(--shadow); }
-.win > .title { display: flex; align-items: center; gap: 10px; height: 30px; padding: 6px 8px; border-bottom: var(--line); font: 600 13px/1 var(--mono);
-  background: var(--sheet) repeating-linear-gradient(180deg, transparent 0 2px, var(--ink) 2px 3px) content-box; }
-.win > .title span { background: var(--sheet); padding: 0 10px; margin: 0 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.win > .title .box { width: 14px; height: 14px; border: var(--line); background: var(--sheet); flex: none; box-shadow: 0 0 0 3px var(--sheet); }
-.win > .title::after { content: ""; width: 14px; flex: none; }
-.win > .body { padding: 24px; }
+/* Top bar */
+.top .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-weight: 750; font-size: 18px; }
+.brand img { width: 30px; height: 30px; }
+.top nav { margin-left: auto; display: flex; gap: 22px; align-items: center; font-size: 15px; }
+.top nav a { color: var(--ink-2); text-decoration: none; }
+.top nav a:hover { color: var(--ink); }
+@media (max-width: 680px) { .top nav .hide-sm { display: none; } }
 
 /* Buttons */
-.btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; font: 600 15px/1 var(--sans); color: var(--ink); text-decoration: none; background: var(--sheet); border: var(--line); border-radius: 6px; box-shadow: 3px 3px 0 var(--ink); cursor: pointer; }
-.btn:hover { background: var(--paper-2); }
-.btn:active { box-shadow: none; transform: translate(3px, 3px); }
-.btn.primary { background: var(--blue); color: #fff; }
-.btn.primary:hover { background: #1d4bbd; }
-.btn svg { width: 17px; height: 17px; }
+.btn { display: inline-flex; align-items: center; gap: 9px; height: 48px; padding: 0 22px; border-radius: 999px; font: 650 16px/1 var(--sans); text-decoration: none; cursor: pointer; border: 1.5px solid var(--ink); color: var(--ink); background: var(--bg); }
+.btn:hover { background: var(--bg-2); }
+.btn.primary { background: var(--ink); color: #fff; }
+.btn.primary:hover { background: #2b2b2b; }
+.btn svg { width: 18px; height: 18px; }
+.btn.sm { height: 38px; padding: 0 16px; font-size: 14px; }
+
+/* Real screenshots */
+#look .seg { position: relative; display: inline-flex; gap: 2px; padding: 3px; margin-top: 26px; background: var(--bg-2); border-radius: 999px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+#look .seg button { position: relative; z-index: 1; border: 0; background: none; font: 600 14.5px/1 var(--sans); color: var(--ink-2); padding: 10px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: color .2s; }
+#look .seg button[aria-selected="true"] { color: var(--ink); }
+@media (max-width: 520px) { #look .seg button { padding: 9px 8px; font-size: 13px; } }
+#look .seg-pill { position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 0 0 1px rgba(17,17,17,.05); transition: transform .38s cubic-bezier(.34,1.56,.64,1), width .38s cubic-bezier(.34,1.56,.64,1); }
+#look .cap { color: var(--ink-2); font-size: 17px; margin: 16px 0 0; min-height: 1.6em; }
+#look .frames { position: relative; margin-top: 26px; aspect-ratio: 2000 / 1265; }
+#look .frames img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 11px; box-shadow: 0 30px 80px -30px rgba(17,17,17,.35), 0 0 0 1px rgba(17,17,17,.08); opacity: 0; transform: scale(.985); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+#look .frames img.on { opacity: 1; transform: none; }
+.pops { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: start; padding-bottom: 60px; }
+.pops img { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 24px 60px -24px rgba(17,17,17,.4), 0 0 0 1px rgba(17,17,17,.08); }
+.pops .pop-spend { transform: translateY(30px) rotate(-2deg); }
+.pops .pop-limits { position: relative; z-index: 1; margin-left: -22%; width: 122%; }
+.pops .pop-toast { position: absolute; z-index: 2; left: 50%; bottom: 0; width: min(92%, 440px); border-radius: 999px; translate: -50% 0; }
+.motion .pops .pop-toast { opacity: 0; transform: translateY(12px); transition: opacity .35s, transform .5s cubic-bezier(.3,1.4,.5,1); }
+.motion .pops.toasted .pop-toast { opacity: 1; transform: none; }
+.tray-shot img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 24px 60px -24px rgba(17,17,17,.4), 0 0 0 1px rgba(17,17,17,.08); }
+@media (max-width: 560px) { .pops { grid-template-columns: 1fr; } .pops .pop-spend { display: none; } .pops .pop-limits { margin: 0; width: 100%; } }
 
 /* Hero */
-.hero { padding: 64px 0 0; }
-.hero-grid { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; }
-.hero .icon { width: 128px; height: 128px; }
-.tag { display: inline-block; font: 600 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; background: var(--yellow); border: var(--line); padding: 5px 8px; margin-bottom: 14px; }
-h1 { font: 800 clamp(40px, 6.4vw, 72px)/1 var(--sans); letter-spacing: -.03em; margin: 0; }
-h1 mark { background: none; color: var(--blue); }
-.lede { font-size: clamp(17px, 2vw, 20px); color: var(--ink-2); max-width: 760px; margin: 26px 0 28px; }
-.cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-.meta { font: 13px/1.5 var(--mono); color: var(--ink-3); margin-top: 18px; }
-@media (max-width: 640px) { .hero-grid { grid-template-columns: 1fr; gap: 8px; } .hero .icon { width: 88px; height: 88px; } }
+.hero { padding: 40px 0 0; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: center; min-height: calc(100vh - 64px - 40px); min-height: calc(100svh - 104px); }
+.hero-copy { text-align: left; }
+.hero-copy h1 { margin: 0; max-width: 13ch; font-size: clamp(38px, 4.4vw, 60px); }
+.hero-copy .lede { margin: 22px 0 0; max-width: 34em; }
+.hero-copy .cta { justify-content: flex-start; }
+.hero-art { min-width: 0; }
+@media (max-width: 920px) {
+  .hero-grid { grid-template-columns: 1fr; min-height: 0; gap: 10px; }
+  .hero-copy { text-align: center; }
+  .hero-copy h1, .hero-copy .lede { margin-inline: auto; }
+  .hero-copy .cta { justify-content: center; }
+}
+.what { display: inline-block; font: 600 13px/1 var(--mono); letter-spacing: .04em; color: var(--blue); background: var(--blue-2); padding: 7px 12px; border-radius: 999px; margin-bottom: 22px; }
+h1 { font: 800 clamp(38px, 5.6vw, 70px)/1.04 var(--sans); letter-spacing: -.035em; margin: 0 auto; max-width: 17ch; text-wrap: balance; }
+.lede { text-wrap: balance; font-size: clamp(18px, 2.1vw, 21px); color: var(--ink-2); max-width: 720px; margin: 22px auto 0; }
 
-.shot { margin-top: 48px; border: var(--line); border-radius: 12px; box-shadow: 8px 8px 0 var(--ink); overflow: hidden; background: #ececec; }
-.shot img { width: 100%; }
-.caption { font: 13px/1.5 var(--mono); color: var(--ink-3); margin-top: 16px; }
+/* The equation */
+.cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 36px; }
+.fine { font-size: 14px; color: var(--ink-3); margin-top: 14px; }
+
+/* Screenshot with a shipping label stuck on it */
+.shot { position: relative; margin: 56px auto 0; }
+.shot img.app { border-radius: 11px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 30px 80px -30px rgba(17,17,17,.35), 0 0 0 1px rgba(17,17,17,.08); }
+.label { position: absolute; right: -14px; bottom: -34px; width: 280px; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; transform: rotate(-4deg); box-shadow: 0 14px 30px -14px rgba(0,0,0,.45); font-family: var(--mono); text-align: left; }
+.label::before { content: ""; position: absolute; top: -14px; left: 50%; width: 92px; height: 26px; margin-left: -46px; background: rgba(255,214,120,.75); transform: rotate(3deg); }
+.label .row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 2px solid var(--ink); }
+.label .row > div { padding: 7px 10px; font-size: 11px; line-height: 1.35; }
+.label .row > div + div { border-left: 2px solid var(--ink); }
+.label .k { display: block; font-size: 9px; color: var(--ink-3); letter-spacing: .08em; }
+.label .svc { background: var(--ink); color: #fff; font: 800 22px/1 var(--sans); letter-spacing: -.02em; display: grid; place-items: center; }
+.label .bars { padding: 10px 10px 6px; }
+.label .bars svg { width: 100%; height: 44px; display: block; }
+.label .bars span { display: block; text-align: center; font-size: 10px; letter-spacing: .2em; margin-top: 4px; }
+@media (max-width: 900px) { .label { display: none; } }
 
 /* Sections */
-section { padding-top: 96px; }
-.label { font: 600 13px/1 var(--mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px; }
-.label::before { content: "§ "; color: var(--blue); }
-h2 { font: 800 clamp(30px, 4vw, 44px)/1.08 var(--sans); letter-spacing: -.02em; margin: 0 0 14px; }
-.sub { color: var(--ink-2); font-size: 18px; max-width: 700px; margin: 0 0 36px; }
+section { padding-top: 120px; }
+.eyebrow { font: 600 13px/1 var(--mono); color: var(--orange); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 14px; }
+h2 { font: 800 clamp(32px, 4.2vw, 48px)/1.06 var(--sans); letter-spacing: -.03em; margin: 0 0 16px; max-width: 20ch; text-wrap: balance; }
+.sub { color: var(--ink-2); font-size: 19px; max-width: 640px; margin: 0; }
+.split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: start; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; gap: 36px; } }
 
-/* Two columns */
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
-@media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+/* Tracking */
+.track { border: 1.5px solid var(--rule); border-radius: 18px; overflow: hidden; }
+.track header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 22px; background: var(--bg-2); border-bottom: 1.5px solid var(--rule); font-size: 14px; }
+.track header b { font-family: var(--mono); font-size: 13px; }
+.track header .ok { color: var(--green); font-weight: 650; }
+.track ol { list-style: none; margin: 0; padding: 10px 22px 14px; }
+.track li { display: grid; grid-template-columns: 54px 22px 1fr; gap: 12px; padding: 12px 0; position: relative; }
+.track li time { font: 13px/1.5 var(--mono); color: var(--ink-3); padding-top: 2px; }
+.track li .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink-3); background: #fff; margin: 6px auto 0; position: relative; z-index: 1; }
+.track li::before { content: ""; position: absolute; left: 76px; top: 26px; bottom: -12px; width: 2px; background: var(--rule); }
+.track li:last-child::before { display: none; }
+.track li b { display: block; font-weight: 650; }
+.track li span { color: var(--ink-2); font-size: 15px; }
+.track li .who { font: 12px var(--mono); color: var(--ink-3); }
+.track li.done .dot { border-color: var(--green); background: var(--green); }
+.track li.done b { color: var(--green); }
+.notes { margin-top: 28px; display: grid; gap: 14px; color: var(--ink-2); font-size: 16px; }
+.notes b { color: var(--ink); }
 
-/* Ship card */
-.steps { list-style: none; margin: 0; padding: 0; font: 15px/1 var(--mono); }
-.steps li { display: flex; align-items: center; gap: 12px; padding: 11px 8px; border-bottom: 1px dashed rgba(27,26,23,.3); }
-.steps li:last-child { border-bottom: 0; }
-.steps .n { color: var(--ink-3); width: 22px; }
-.steps .cb { width: 16px; height: 16px; border: var(--line); display: grid; place-items: center; font-size: 11px; font-weight: 700; flex: none; font-style: normal; }
-.steps li.done .cb::after { content: "✓"; }
-.steps li.done { color: var(--ink-3); }
-.steps li.now { background: var(--blue-soft); font-weight: 600; }
-.steps li.now .cb { background: var(--blue); border-color: var(--blue); }
-.steps li .go { margin-left: auto; font-size: 12px; border: 1.5px solid var(--ink); padding: 4px 7px; background: var(--sheet); }
-.aside p { color: var(--ink-2); margin: 0 0 16px; }
-.aside ul { margin: 0; padding-left: 20px; color: var(--ink-2); }
-.aside li { margin-bottom: 10px; }
-.aside b { color: var(--ink); }
+/* Packing list */
+.manifest { margin-top: 44px; border-top: 2px solid var(--ink); }
+.manifest .item { display: grid; grid-template-columns: 70px 1fr 1.3fr; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.manifest .q { font: 700 22px/1 var(--mono); color: var(--blue); }
+.manifest .n { font-weight: 650; font-size: 18px; }
+.manifest .d { color: var(--ink-2); font-size: 15.5px; }
+@media (max-width: 700px) { .manifest .item { grid-template-columns: 52px 1fr; } .manifest .d { grid-column: 2; } }
 
-/* Feature windows */
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
-.feat ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
-.feat li { padding-left: 22px; position: relative; color: var(--ink-2); }
-.feat li::before { content: "▸"; position: absolute; left: 0; color: var(--blue); }
-.feat li b { color: var(--ink); }
-
-.agents { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.agents span { font: 13px/1 var(--mono); border: 1.5px solid var(--ink); background: var(--sheet); padding: 7px 10px; }
-.agents .lead { border: 0; background: none; padding-left: 0; color: var(--ink-3); }
-
-/* Relay */
-.ascii { font: 13px/1.2 var(--mono); margin: 0; overflow-x: auto; color: var(--ink); white-space: pre; }
-.ascii .k { color: var(--green); font-weight: 600; }
-.ascii .d { color: var(--ink-3); }
-.checks { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 14px; }
-.checks li { padding-left: 34px; position: relative; color: var(--ink-2); }
-.checks li::before { content: "[✓]"; position: absolute; left: 0; font: 600 13px/1.9 var(--mono); color: var(--green); }
-.checks b { color: var(--ink); }
-
-/* Table */
-.tbl { width: 100%; border-collapse: collapse; background: var(--sheet); border: var(--line); box-shadow: var(--shadow); font-size: 15px; }
-.tbl th, .tbl td { text-align: left; padding: 12px 16px; border-bottom: 1px solid rgba(27,26,23,.25); vertical-align: top; }
-.tbl th { font: 600 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; background: var(--paper-2); border-bottom: var(--line); }
-.tbl tr:last-child td { border-bottom: 0; }
-.tbl td { color: var(--ink-2); }
-.tbl td:first-child { font-weight: 600; width: 38%; color: var(--ink); }
+/* Handle with care */
+.care { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 44px; border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; }
+.care > div { padding: 22px 18px; border-left: 2px solid var(--ink); display: grid; gap: 12px; align-content: start; }
+.care > div:first-child { border-left: 0; }
+.care svg { width: 40px; height: 40px; }
+.care b { font-size: 16px; }
+.care span { color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+@media (max-width: 900px) { .care { grid-template-columns: 1fr 1fr; } .care > div { border-left: 0; border-top: 2px solid var(--ink); } .care > div:nth-child(-n+2) { border-top: 0; } .care > div:nth-child(even) { border-left: 2px solid var(--ink); } }
+details.talks { margin-top: 22px; }
+details.talks summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+details.talks summary::marker { color: var(--ink-3); }
+details.talks table { margin-top: 14px; border-collapse: collapse; width: 100%; font-size: 15px; }
+details.talks td { padding: 10px 0; border-bottom: 1px solid var(--rule); color: var(--ink-2); vertical-align: top; }
+details.talks td:first-child { color: var(--ink); font-weight: 600; width: 40%; padding-right: 20px; }
 
 /* Install */
-.tabs { display: flex; position: relative; z-index: 1; margin-bottom: -2px; }
-.tabs button { font: 600 14px/1 var(--mono); padding: 10px 16px; border: var(--line); border-bottom: 0; background: var(--paper-2); color: var(--ink-2); cursor: pointer; margin-right: -2px; border-radius: 6px 6px 0 0; }
-.tabs button:hover { color: var(--ink); }
-.tabs button[aria-selected="true"] { background: #15140f; color: #f2ecdf; }
-.term { position: relative; background: #15140f; color: #e8e2d2; border: var(--line); box-shadow: var(--shadow); }
-.term pre { margin: 0; padding: 22px; font: 14px/1.8 var(--mono); overflow-x: auto; }
-.term .p { color: var(--yellow); user-select: none; }
-.term .c { color: #8f8a7c; }
-.term .copy { position: absolute; top: 10px; right: 10px; font: 600 12px/1 var(--mono); padding: 7px 10px; background: #f2ecdf; color: var(--ink); border: 0; cursor: pointer; }
-.term .copy:hover { background: var(--yellow); }
+.get { margin-top: 120px; background: var(--blue); color: #fff; padding: 80px 0; }
+.get h2 { color: #fff; }
+.get .sub { color: rgba(255,255,255,.82); }
+.get a { color: #fff; }
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: rgba(255,255,255,.14); border-radius: 999px; margin: 32px 0 14px; }
+.tabs button { border: 0; background: none; color: rgba(255,255,255,.85); font: 600 14px/1 var(--sans); padding: 9px 16px; border-radius: 999px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: #fff; color: var(--blue); }
+.term { position: relative; background: #0d1530; border-radius: 14px; }
+.term pre { margin: 0; padding: 24px; font: 14.5px/1.8 var(--mono); color: #e6ebff; overflow-x: auto; }
+.term .p { color: #7f9bff; user-select: none; }
+.term .c { color: #7d86a6; }
+.term .copy { position: absolute; top: 12px; right: 12px; border: 0; background: rgba(255,255,255,.12); color: #fff; font: 600 13px/1 var(--sans); padding: 8px 12px; border-radius: 999px; cursor: pointer; }
+.term .copy:hover { background: rgba(255,255,255,.22); }
 .panel[hidden] { display: none; }
-.note { color: var(--ink-3); font: 13px/1.6 var(--mono); margin-top: 18px; }
+.get .note { color: rgba(255,255,255,.75); font-size: 14px; margin-top: 16px; }
 
-/* Keys */
-.keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); border: var(--line); background: var(--sheet); box-shadow: var(--shadow); overflow: hidden; }
-.key { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-right: 1px solid rgba(27,26,23,.25); border-bottom: 1px solid rgba(27,26,23,.25); font-size: 14px; color: var(--ink-2); margin: 0 -1px -1px 0; }
-kbd { font-size: 13px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-bottom-width: 3px; border-radius: 4px; padding: 1px 7px; white-space: nowrap; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; justify-content: space-between; padding: 30px 0 40px; font-size: 14px; color: var(--ink-3); }
+footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
+footer a { color: var(--ink-2); text-decoration: none; }
+footer a:hover { color: var(--ink); }
 
-/* Closing */
-.closing { margin-top: 110px; }
-.closing .body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 34px; }
-.closing h2 { margin: 0 0 6px; }
-.closing p { margin: 0; color: var(--ink-2); max-width: 560px; }
 
-footer { margin-top: 80px; border-top: var(--line); background: var(--sheet); }
-footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; justify-content: space-between; padding: 22px 0; font: 13px/1.5 var(--mono); color: var(--ink-3); }
-footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
-footer a { color: var(--ink); text-decoration: none; }
-footer a:hover { text-decoration: underline; }
+
+/* ---- Packing scene: five tools go into one parcel ---- */
+.stage-wrap { position: relative; margin: 0 auto; height: calc(470px * var(--s, 1)); }
+.stage { position: absolute; left: 50%; top: 0; width: 900px; height: 470px; transform-origin: 50% 0; transform: translateX(-50%) scale(var(--s, 1)); perspective: 1500px; perspective-origin: 450px 150px; }
+.card { position: absolute; width: 150px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 10px; border: 1.5px solid var(--rule); border-radius: 16px; background: #fff; text-align: center; }
+.card svg { width: 26px; height: 26px; color: var(--ink-2); }
+.card b { font-size: 15px; font-weight: 650; }
+.card small { font-size: 12.5px; color: var(--ink-3); line-height: 1.3; }
+.card.flying { position: absolute; z-index: 60; pointer-events: none; box-shadow: 0 16px 30px -16px rgba(0,0,0,.35); }
+.lift, .bump { position: absolute; inset: 0; transform-style: preserve-3d; }
+.lift { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+.scene { position: absolute; left: 450px; top: 330px; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(-32deg); }
+.scene > div { position: absolute; left: 0; top: 0; }
+.face, .flap { border: 1.5px solid rgba(90,55,20,.32); }
+.f-front { width: 240px; height: 150px; margin: -75px 0 0 -120px; transform: translateZ(85px); background: linear-gradient(180deg, #dcaa6c, #cf9a5b); }
+.f-back { width: 240px; height: 150px; margin: -75px 0 0 -120px; transform: rotateY(180deg) translateZ(85px); background: #b47f43; }
+.f-left, .f-right { width: 170px; height: 150px; margin: -75px 0 0 -85px; background: linear-gradient(180deg, #c48c4f, #b98244); }
+.f-left { transform: rotateY(-90deg) translateZ(120px); }
+.f-right { transform: rotateY(90deg) translateZ(120px); }
+.f-bottom { width: 240px; height: 170px; margin: -85px 0 0 -120px; transform: rotateX(-90deg) translateZ(75px); background: #9f6d37; }
+.floor { width: 460px; height: 380px; margin: -190px 0 0 -230px; transform: translateY(77px) rotateX(90deg); background: radial-gradient(closest-side, rgba(17,17,17,.2), rgba(17,17,17,.07) 55%, transparent); }
+.flap { background: linear-gradient(180deg, #e6b979, #dcaa6c); transition: transform .55s cubic-bezier(.55,0,.25,1.25); }
+.fl-l, .fl-r { width: 170px; height: 120px; margin: -60px 0 0 -85px; }
+.fl-l { --a: 90deg; transform: translate3d(-120px,-75px,0) rotateZ(var(--a)) rotateY(90deg) translateY(-60px); }
+.fl-r { --a: -90deg; transform: translate3d(120px,-75px,0) rotateZ(var(--a)) rotateY(90deg) translateY(-60px); }
+.fl-f, .fl-b { width: 240px; height: 85px; margin: -42.5px 0 0 -120px; }
+.fl-f { --a: 90deg; transform: translate3d(0,-76.5px,85px) rotateX(var(--a)) translateY(-42.5px); }
+.fl-b { --a: -90deg; transform: translate3d(0,-76.5px,-85px) rotateX(var(--a)) translateY(-42.5px); }
+.tape { width: 254px; height: 42px; margin: -21px 0 0 -127px; --t: 1; transform-origin: 0 50%; transform: translate3d(0,-78.5px,0) rotateX(90deg) scaleX(var(--t)); background: linear-gradient(90deg, rgba(246,214,140,.95), rgba(240,203,120,.95)); transition: transform .5s cubic-bezier(.6,0,.3,1); box-shadow: inset 0 0 0 1px rgba(120,80,20,.15); }
+.f-left .tp, .f-right .tp { position: absolute; left: 50%; top: 0; width: 42px; height: 38px; margin-left: -21px; transform-origin: 50% 0; --t: 1; transform: scaleY(var(--t)); background: rgba(243,208,132,.95); transition: transform .3s ease .42s; }
+.lbl { position: absolute; left: 50%; top: 50%; width: 136px; margin: -40px 0 0 -68px; background: #fff; border: 1.5px solid var(--ink); border-radius: 5px; padding: 7px 8px 6px; transform: rotate(-3deg); font: 600 8.5px/1.2 var(--mono); color: var(--ink); transition: opacity .2s ease, transform .4s cubic-bezier(.3,1.5,.5,1); }
+.lbl .r { display: flex; align-items: center; gap: 5px; }
+.lbl img { width: 14px; height: 14px; }
+.lbl b { font: 800 12px/1 var(--sans); letter-spacing: -.01em; }
+.lbl i { margin-left: auto; font-style: normal; background: var(--ink); color: #fff; padding: 3px 5px; border-radius: 3px; font-size: 8px; }
+.lbl .bc { height: 20px; margin: 6px 0 3px; background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 3px, #111 3px 4px, transparent 4px 7px, #111 7px 10px, transparent 10px 11px); }
+.lbl span { display: block; text-align: center; letter-spacing: .18em; }
+.pk { width: 150px; height: 46px; margin: -23px 0 0 -75px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #fff; border: 1.5px solid var(--rule); border-radius: 10px; font: 600 14px/1 var(--sans); opacity: 0; }
+.pk svg { width: 18px; height: 18px; color: var(--ink-2); flex: none; }
+.packed { text-align: center; margin: 6px 0 0; font-size: 15px; color: var(--ink-2); }
+.packed button { margin-left: 8px; border: 0; background: none; color: var(--blue); font: inherit; cursor: pointer; padding: 0; }
+.packed button:hover { text-decoration: underline; }
+/* Motion: the parcel starts open and empty, the steps below close it. */
+.motion .stage:not(.sides) .fl-l { --a: -26deg; }
+.motion .stage:not(.sides) .fl-r { --a: 26deg; }
+.motion .stage:not(.tops) .fl-f { --a: -36deg; }
+.motion .stage:not(.tops) .fl-b { --a: 36deg; }
+.motion .stage:not(.taped) .tape, .motion .stage:not(.taped) .tp { --t: 0; }
+.motion .stage:not(.labeled) .lbl { opacity: 0; transform: rotate(-14deg) scale(1.7); }
+.motion .stage.done .lift { transform: translateY(-76px); }
+.motion .packed { opacity: 0; transform: translateY(6px); transition: opacity .5s ease, transform .5s ease; }
+.motion .packed.show { opacity: 1; transform: none; }
+.motion .stage.done ~ .packed { opacity: 1; }
+
+/* ---- Running gradient border ---- */
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.glow { position: relative; }
+.glow::after { content: ""; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--ang), transparent 0 62%, rgba(31,79,255,.0) 64%, #1f4fff 78%, #8fb0ff 84%, rgba(255,90,31,.9) 88%, transparent 94%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin 5s linear infinite; }
+@keyframes spin { to { --ang: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .glow::after { animation: none; opacity: .5; } }
+
+/* ---- Spotlights ---- */
+.spot .split { align-items: center; }
+.spot.rev .split > :first-child { order: 2; }
+@media (max-width: 900px) { .spot.rev .split > :first-child { order: 0; } }
+.mock { background: #fff; border: 1.5px solid var(--rule); border-radius: 18px; box-shadow: 0 30px 60px -36px rgba(17,17,17,.35); }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.chip-row span { font: 13px/1 var(--mono); padding: 7px 10px; border-radius: 999px; background: var(--bg-2); color: var(--ink-2); }
+
+/* Phone mock */
+.phone-pair { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.phone { width: 290px; border-radius: 42px; background: #1c1c1e; padding: 4px; outline: 1px solid #3a3a3c; outline-offset: -2px; box-shadow: 0 40px 70px -40px rgba(17,17,17,.6); flex: none; }
+.phone .scr { background: #f7f7f5; border-radius: 38px; overflow: hidden; min-height: 560px; display: flex; flex-direction: column; }
+.phone .notch { width: 84px; height: 24px; border-radius: 12px; background: #111; margin: 11px auto 6px; }
+.phone h4 { margin: 8px 18px 10px; font: 750 24px/1 var(--sans); letter-spacing: -.02em; }
+.phone .seg { display: flex; margin: 0 18px 12px; background: #ececea; border-radius: 9px; padding: 2px; font-size: 12.5px; font-weight: 600; }
+.phone .seg span { flex: 1; text-align: center; padding: 5px 0; border-radius: 7px; color: var(--ink-2); }
+.phone .seg span.a { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.phone .ag { margin: 0 12px 8px; background: #fff; border-radius: 14px; padding: 11px 13px; font-size: 13px; }
+.phone .ag .t { display: flex; align-items: center; gap: 7px; font-weight: 650; font-size: 14px; }
+.phone .ag .t i { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex: none; }
+.phone .ag.wait .t i { background: var(--orange); }
+.phone .ag.idle .t i { background: #c8c8c2; }
+.phone .ag .m { color: var(--ink-3); font-size: 12px; margin-top: 2px; }
+.phone .ag q { display: block; margin-top: 8px; color: var(--ink); quotes: none; background: #fff4ee; border-radius: 9px; padding: 8px 10px; }
+.phone .ag .btns { display: flex; gap: 6px; margin-top: 8px; }
+.phone .ag .btns span { flex: 1; text-align: center; border-radius: 9px; padding: 7px 0; font-weight: 650; background: #ececea; }
+.phone .ag .btns span:first-child { background: var(--ink); color: #fff; }
+.phone .ask { margin: auto 12px 14px; background: #fff; border-radius: 22px; padding: 11px 14px; color: var(--ink-3); font-size: 13px; border: 1px solid var(--rule); }
+.relay-line { display: grid; gap: 10px; font: 13px/1.3 var(--mono); color: var(--ink-2); }
+.relay-line div { display: flex; align-items: center; gap: 10px; }
+.relay-line b { display: inline-block; border: 1.5px solid var(--ink); border-radius: 8px; padding: 6px 9px; background: #fff; color: var(--ink); font-weight: 600; }
+.relay-line .dash { flex: 1; min-width: 30px; height: 0; border-top: 2px dashed var(--ink-3); }
+@media (max-width: 700px) { .relay-col { display: none; } }
+
+/* ---- Motion (only with .motion: JS on and motion allowed) ---- */
+.motion .fx { opacity: 0; filter: blur(10px); transform: translateY(14px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), filter .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i, 0) * 45ms + var(--d, 0ms)); }
+.motion .fx.in { opacity: 1; filter: none; transform: none; }
+.motion h1 .w, .motion h2 .w { display: inline-block; white-space: pre; }
+.motion .shot { perspective: 1600px; }
+.motion .shot img.app { transform-origin: 50% 0; will-change: transform; transform: rotateX(var(--tilt, 0deg)) scale(var(--sc, 1)); }
+.motion .label { opacity: 0; transform: translate(30px, -40px) rotate(-14deg) scale(1.08); transition: opacity .45s ease, transform .7s cubic-bezier(.3,1.4,.5,1); }
+.motion .label.in { opacity: 1; transform: rotate(-4deg); }
+.motion .track li { opacity: .25; transition: opacity .5s ease; }
+.motion .track li .dot { transition: background .4s ease, border-color .4s ease, transform .4s cubic-bezier(.3,1.6,.5,1); }
+.motion .track li.lit { opacity: 1; }
+.motion .track li.lit .dot { border-color: var(--ink); transform: scale(1.15); }
+.motion .track li.lit.done .dot { border-color: var(--green); }
+.motion .track li:not(.lit).done .dot { background: #fff; border-color: var(--ink-3); }
+.motion .track li:not(.lit).done b { color: var(--ink); }
+.motion .track header .ok { opacity: 0; transition: opacity .5s ease; }
+.motion .track.arrived header .ok { opacity: 1; }
+.motion .track li::after { content: ""; position: absolute; left: 76px; top: 26px; width: 2px; height: 0; background: var(--ink); transition: height .4s ease; }
+.motion .track li.lit:not(:last-child)::after { height: calc(100% - 14px); }
+.motion .track li:last-child::after { display: none; }
 </style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <symbol id="i-ftp" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></g></symbol>
+  <symbol id="i-git" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-4 4.3-10.5 7.3"/></g></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2.5L7 15M12.5 15H17"/></g></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z"/><path d="M12 15V10M9.8 12l2.2-2.2 2.2 2.2"/></g></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V4M9 12.5h.01M15 12.5h.01M9.5 16h5"/></g></symbol>
 </svg>
 
-<nav class="menubar">
+<div class="top">
   <div class="wrap">
     <a class="brand" href="#"><img src="assets/Parcel-128.png" alt="">Parcel</a>
-    <a href="#ship" class="hide-sm">Ship</a>
-    <a href="#features" class="hide-sm">Features</a>
-    <a href="#phone" class="hide-sm">Phone</a>
-    <a href="#privacy" class="hide-sm">Privacy</a>
-    <div class="right">
-      <a href="#install">Install</a>
-      <a href="https://github.com/parcelrs/parcel">GitHub ↗</a>
-    </div>
+    <nav>
+      <a href="#track" class="hide-sm">How it ships</a>
+      <a href="#box" class="hide-sm">What's inside</a>
+      <a href="#look" class="hide-sm">Screens</a>
+      <a href="#phone" class="hide-sm">iPhone</a>
+      <a href="#care" class="hide-sm">Privacy</a>
+      <a href="https://github.com/parcelrs/parcel">GitHub</a>
+      <a class="btn sm primary" href="#get">Download</a>
+    </nav>
   </div>
-</nav>
+</div>
 
 <header class="hero">
   <div class="wrap">
-    <div class="hero-grid">
-      <img class="icon" src="assets/Parcel-1024.png" alt="Parcel app icon" width="128" height="128">
-      <div>
-        <div class="tag">Open source · MIT · Rust</div>
-        <h1>Write it, merge it,<br><mark>ship it.</mark></h1>
-      </div>
-    </div>
-    <p class="lede">One native home for your projects: the servers they run on, the places they deploy to, their git history and the coding agents that work in them, side by side.</p>
+   <div class="hero-grid">
+    <div class="hero-copy">
+    <div class="what">Free desktop app for developers · Mac, Windows, Linux</div>
+    <h1>Your code, servers and deploys in one app.</h1>
+    <p class="lede">See what changed, upload it to your server or deploy it to the cloud, and let AI coding agents help, all in one window. No more jumping between five programs.</p>
+
     <div class="cta">
-      <a class="btn primary" href="#install">Get Parcel</a>
-      <a class="btn" href="https://github.com/parcelrs/parcel"><svg><use href="#i-github"/></svg>Source on GitHub</a>
+      <a class="btn primary" href="#get">Get Parcel, it's free</a>
+      <a class="btn" href="https://github.com/parcelrs/parcel"><svg><use href="#i-github"/></svg>View source</a>
     </div>
-    <p class="meta">macOS first. Windows and Linux are in the code and on the way. No account, no telemetry.</p>
+    <p class="fine">Open source (MIT) · No account · No tracking</p>
+    </div>
+    <div class="hero-art">
+    <div class="stage-wrap" id="stage-wrap" aria-label="FTP client, Git app, Terminal, Deploy and AI agents, packed into one Parcel">
+     <div class="stage" id="stage">
+      <div class="card" style="left:30px;top:74px"><svg><use href="#i-ftp"/></svg><b>FTP client</b><small>upload to your server</small></div>
+      <div class="card" style="left:205px;top:24px"><svg><use href="#i-git"/></svg><b>Git app</b><small>changes &amp; history</small></div>
+      <div class="card" style="left:375px;top:0px"><svg><use href="#i-term"/></svg><b>Terminal</b><small>run commands</small></div>
+      <div class="card" style="left:545px;top:24px"><svg><use href="#i-cloud"/></svg><b>Deploy</b><small>Vercel, Cloudflare…</small></div>
+      <div class="card" style="left:720px;top:74px"><svg><use href="#i-bot"/></svg><b>AI agents</b><small>Claude, Codex…</small></div>
+      <div class="lift"><div class="bump">
+        <div class="scene">
+          <div class="floor"></div>
+          <div class="face f-bottom"></div>
+          <div class="face f-back"></div>
+          <div class="face f-left"><i class="tp"></i></div>
+          <div class="face f-right"><i class="tp"></i></div>
+          <div class="pk"><svg><use href="#i-ftp"/></svg>FTP client</div>
+          <div class="pk"><svg><use href="#i-git"/></svg>Git app</div>
+          <div class="pk"><svg><use href="#i-term"/></svg>Terminal</div>
+          <div class="pk"><svg><use href="#i-cloud"/></svg>Deploy</div>
+          <div class="pk"><svg><use href="#i-bot"/></svg>AI agents</div>
+          <div class="face f-front"><div class="lbl"><div class="r"><img src="assets/Parcel-128.png" alt=""><b>Parcel</b><i>SHIP IT</i></div><div class="bc"></div><span>5 IN 1 · MIT</span></div></div>
+          <div class="flap fl-l"></div>
+          <div class="flap fl-r"></div>
+          <div class="flap fl-f"></div>
+          <div class="flap fl-b"></div>
+          <div class="tape"></div>
+        </div>
+      </div></div>
+     </div>
+    </div>
+    <p class="packed" id="packed">Five tools, packed into one app.<button type="button" id="repack">Pack it again ↻</button></p>
+    </div>
+   </div>
 
     <div class="shot">
-      <img src="img/app.png" alt="Parcel showing a project dashboard with its apps, servers and git changes" width="2400" height="1452">
+      <img class="app" src="img/agent.webp" alt="Parcel with Claude Code at work on acme-store: the projects and worktrees on the left, the agent in the middle, the project's files on the right and its spend at the top" width="2000" height="1265">
+      <div class="label" aria-hidden="true">
+        <div class="row"><div><span class="k">FROM</span>your editor</div><div class="svc">SHIP IT</div></div>
+        <div class="row"><div><span class="k">TO</span>production</div><div><span class="k">VIA</span>SFTP · Vercel</div></div>
+        <div class="bars"><svg id="barcode" preserveAspectRatio="none"></svg><span>PRCL 0001 MIT</span></div>
+      </div>
     </div>
-    <p class="caption">↑ A project in Parcel: its apps and dev servers, the servers it deploys to, and what changed in git.</p>
   </div>
 </header>
 
-<section id="ship">
+<section id="track">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">How it ships</div>
+      <h2>Track every change to production, like a parcel.</h2>
+      <p class="sub">Parcel walks your work from the first commit to the live site, one step at a time. You always see where it is and what comes next.</p>
+      <div class="notes">
+        <div><b>One button per step.</b> Push, open the pull request, fix the failing check, merge, deploy. Each step can go to you or to an AI agent.</div>
+        <div><b>Deploy wherever it lives.</b> Your own server over SFTP or FTP, or Cloudflare, Vercel, Netlify, Firebase, Fly, Render, Heroku, Railway, Supabase, Convex and Docker Compose.</div>
+      </div>
+    </div>
+    <div class="track glow">
+      <header><b>acme-store · checkout-apple-pay</b><span class="ok">● Delivered</span></header>
+      <ol>
+        <li class="done"><time>12:04</time><i class="dot"></i><div><b>Delivered</b><span>Deployed to Production</span><div class="who">Vercel · acme-store.com</div></div></li>
+        <li><time>12:01</time><i class="dot"></i><div><b>Out for delivery</b><span>Merged into main</span></div></li>
+        <li><time>11:52</time><i class="dot"></i><div><b>Cleared customs</b><span>All checks passed</span><div class="who">an agent fixed 1 failing test</div></div></li>
+        <li><time>11:40</time><i class="dot"></i><div><b>In transit</b><span>Pull request #128 opened</span></div></li>
+        <li><time>11:38</time><i class="dot"></i><div><b>Picked up</b><span>Commit “Checkout: Apple Pay button”</span><div class="who">7 files changed</div></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="box">
   <div class="wrap">
-    <div class="label">Ship</div>
-    <h2>One button from change to production.</h2>
-    <p class="sub">The ship card under Changes walks the branch forward one step at a time and always shows the next thing to do.</p>
-    <div class="cols">
-      <div class="win">
-        <div class="title"><i class="box"></i><span>Ship · checkout-apple-pay</span></div>
-        <div class="body" style="padding:8px 14px">
-          <ol class="steps">
-            <li class="done"><span class="n">01</span><i class="cb"></i>Commit &amp; push</li>
-            <li class="done"><span class="n">02</span><i class="cb"></i>Resolve conflicts</li>
-            <li class="done"><span class="n">03</span><i class="cb"></i>Create pull request</li>
-            <li class="now"><span class="n">04</span><i class="cb"></i>Fix CI<span class="go">Run ↵</span></li>
-            <li><span class="n">05</span><i class="cb"></i>Answer review comments</li>
-            <li><span class="n">06</span><i class="cb"></i>Update from base</li>
-            <li><span class="n">07</span><i class="cb"></i>Merge</li>
-            <li><span class="n">08</span><i class="cb"></i>Deploy</li>
-            <li><span class="n">09</span><i class="cb"></i>Clean up</li>
-          </ol>
+    <div class="eyebrow">What's inside</div>
+    <h2>Everything a project needs, in the box.</h2>
+    <div class="manifest">
+      <div class="item"><div class="q">1×</div><div class="n">Server connections</div><div class="d">SFTP, FTP and FTPS. Upload only what changed, edit files on the server, drag and drop.</div></div>
+      <div class="item"><div class="q">11×</div><div class="n">Deploy targets</div><div class="d">Found in your project folders automatically, with their environments and commands.</div></div>
+      <div class="item"><div class="q">1×</div><div class="n">Changes and history</div><div class="d">Every changed file side by side. Undo a single line, a file or a whole commit.</div></div>
+      <div class="item"><div class="q">12×</div><div class="n">AI coding agents</div><div class="d">Claude Code, Codex, Gemini, Copilot, Cursor and more, in tabs. See who is working and who is waiting for you.</div></div>
+      <div class="item"><div class="q">1×</div><div class="n">Project dashboard</div><div class="d">The apps in each folder and their dev servers: start, stop, see the port.</div></div>
+      <div class="item"><div class="q">1×</div><div class="n">iPhone app</div><div class="d">Answer and start agents from your phone, through a small relay you run yourself.</div></div>
+      <div class="item"><div class="q">1×</div><div class="n">Account switcher</div><div class="d">Plan limits at a glance and one-click switching between your AI accounts.</div></div>
+      <div class="item"><div class="q">1×</div><div class="n">Menu-bar server list</div><div class="d">Every dev server running on your computer, with its project, memory and a stop button.</div></div>
+      <div class="item"><div class="q">1×</div><div class="n">Moving-in kit</div><div class="d">Brings your projects from VS Code, Cursor, JetBrains, Zed and others, and your connections from Transmit, FileZilla, Cyberduck or <code>~/.ssh/config</code>.</div></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="look">
+  <div class="wrap">
+    <div class="eyebrow">Take a look</div>
+    <h2>The real app, not a mock-up.</h2>
+    <div class="seg" role="tablist" aria-label="Screens">
+      <i class="seg-pill" aria-hidden="true"></i>
+      <button role="tab" aria-selected="true">Deck</button>
+      <button role="tab" aria-selected="false">Agents</button>
+      <button role="tab" aria-selected="false">Goals</button>
+      <button role="tab" aria-selected="false">Deploy</button>
+      <button role="tab" aria-selected="false">History</button>
+      <button role="tab" aria-selected="false">Servers</button>
+    </div>
+    <p class="cap" id="look-cap">Every agent at a glance. The one waiting for you comes first; one click answers it.</p>
+    <div class="frames">
+      <img class="on" src="img/deck.webp" alt="The deck: every project with an agent, the one waiting for you first, and the changes to commit" width="2000" height="1265" loading="lazy" data-cap="Every agent at a glance. The one waiting for you comes first; one click answers it.">
+      <img src="img/agent.webp" alt="An agent at work in acme-store" width="2000" height="1265" loading="lazy" data-cap="Claude Code in a tab beside your files. Its spend in this project sits in the title bar.">
+      <img src="img/goals.webp" alt="Goals: each project's goal with its steps, commits, budget and the agent working on it" width="2000" height="1265" loading="lazy" data-cap="One goal per project: its steps, the commits that did them, the agent on the next one and what it cost.">
+      <img src="img/deploy.webp" alt="A Next.js app's page: the server it uploads to, deploy to preview or production, its scripts" width="2000" height="1265" loading="lazy" data-cap="Each app knows how it ships: upload over SFTP, deploy a preview or production, run its scripts.">
+      <img src="img/history.webp" alt="History: commits of main and two worktrees" width="2000" height="1265" loading="lazy" data-cap="History of every branch and worktree, beside the agents working in them.">
+      <img src="img/connections.webp" alt="Connections: FTPS and SFTP servers for every project and per project" width="2000" height="1265" loading="lazy" data-cap="Your servers for every project, and the ones a project brings in its .vscode/sftp.json.">
+    </div>
+  </div>
+</section>
+
+<section id="accounts" class="spot">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">AI accounts</div>
+      <h2>Hit a limit? Parcel switches accounts for you.</h2>
+      <p class="sub">When the account in use reaches 90% of its 5-hour limit or 95% of its week, Parcel moves to the saved account with the most left. The agents that are running carry on: no restart, no lost conversation.</p>
+      <div class="notes">
+        <div><b>Or switch yourself</b> in one click, with every plan's 5-hour and weekly use and when it resets in view.</div>
+        <div><b>Spend per project.</b> What each project and worktree cost, worked out from the agents' own logs on your computer.</div>
+        <div><b>A pace chart</b> shows whether you will run out before the limit resets.</div>
+      </div>
+      <div class="chip-row"><span>Claude Code</span><span>Codex</span><span>via aisw</span></div>
+    </div>
+    <div class="pops" id="pops">
+      <img class="pop-spend" src="img/spend.webp" alt="Spend: acme-store cost $44.66 in the last 30 days, a bar per day" width="677" height="731" loading="lazy">
+      <img class="pop-limits" src="img/limits.webp" alt="Limits: the work and personal Claude accounts with their 5-hour and weekly use, and Switch automatically near a limit checked" width="677" height="592" loading="lazy">
+      <img class="pop-toast" src="img/toast.webp" alt="Claude Code is near its limit: switched to personal (79% left)" width="802" height="60" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section id="phone" class="spot rev">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">iPhone app</div>
+      <h2>Your agents in your pocket.</h2>
+      <p class="sub">See every agent at a glance, answer the one waiting for you, approve its next step, or start a new one in any project. Switch AI accounts from your phone too.</p>
+      <div class="notes">
+        <div><b>Through a relay you run yourself.</b> Parcel connects out to your own small server and the phone connects there too. No hosted service, no account, nothing listening on your Mac.</div>
+        <div><b>Encrypted end to end</b> (AES-256-GCM) with a key made when you pair by QR code. The relay passes on bytes it can't read and keeps nothing.</div>
+      </div>
+      <div class="relay-line relay-col" style="margin-top:26px">
+        <div><b>Parcel on your Mac</b><span class="dash"></span><b>Your relay</b><span class="dash"></span><b>iPhone</b></div>
+      </div>
+      <p style="margin-top:22px"><a class="btn sm" href="https://github.com/parcelrs/parcel/blob/main/relay/README.md">Set up your relay →</a></p>
+    </div>
+    <div class="phone-pair">
+      <div class="phone glow" style="border-radius:44px">
+        <div class="scr">
+          <div class="notch"></div>
+          <h4>Agents</h4>
+          <div class="seg"><span class="a">All</span><span>Waiting 1</span><span>Projects</span></div>
+          <div class="ag wait"><div class="t"><i></i>Portfolio grid</div><div class="m">studio-site · Claude Code · 1 min ago</div><q>Run the database migration on staging?</q><div class="btns"><span>Yes</span><span>No</span><span>Reply</span></div></div>
+          <div class="ag"><div class="t"><i></i>Apple Pay checkout</div><div class="m">acme-store · Codex · working</div></div>
+          <div class="ag idle"><div class="t"><i></i>CSV import</div><div class="m">ledger-cli · Claude Code · 12 min ago</div></div>
+          <div class="ask">New agent in acme-store…</div>
         </div>
       </div>
-      <div class="aside">
-        <p>Each step goes to the agent or dialog you pick in <b>Settings › Actions</b>: let an agent fix a failing check, answer review comments yourself, then deploy to the target the project already has.</p>
-        <ul>
-          <li><b>Deploy targets are found for you:</b> Cloudflare Wrangler and Pages, Vercel, Netlify, Firebase, Fly, Render, Heroku, Railway, Supabase, Convex and Docker Compose, with their environments and commands.</li>
-          <li><b>Or upload straight to a server</b> over SFTP, FTP or FTPS: only what changed.</li>
-          <li><b>Worktrees</b> sit under each project, so one branch can ship while you keep working on another.</li>
-        </ul>
-      </div>
     </div>
   </div>
 </section>
 
-<section id="features">
-  <div class="wrap">
-    <div class="label">Features</div>
-    <h2>From the first line to the server.</h2>
-    <p class="sub">No jumping between an FTP client, a git GUI, a terminal and five deploy dashboards.</p>
-    <div class="grid2">
-      <div class="win feat">
-        <div class="title"><i class="box"></i><span>Servers</span></div>
-        <div class="body"><ul>
-          <li><b>SFTP, FTP and FTPS built in.</b> Upload what changed, browse and edit remote files, drag and drop, search on the server.</li>
-          <li><b>Password, key, passphrase or SSH agent.</b> Host keys are verified; passwords are saved only if you choose to.</li>
-          <li><b>Bring your connections</b> from Transmit, FileZilla, ForkLift, Cyberduck, WinSCP and <code>~/.ssh/config</code>, or from <code>.vscode/sftp.json</code>.</li>
-        </ul></div>
-      </div>
-      <div class="win feat">
-        <div class="title"><i class="box"></i><span>Review</span></div>
-        <div class="body"><ul>
-          <li><b>Every changed file as a card,</b> unified or side by side. Stage, unstage or revert a single hunk.</li>
-          <li><b>Tick files off as seen;</b> the toolbar counts what is left.</li>
-          <li><b>History</b> with pushed / unpushed filters, a commit graph, and undo of a commit or of one file's change.</li>
-        </ul></div>
-      </div>
-      <div class="win feat">
-        <div class="title"><i class="box"></i><span>Agents</span></div>
-        <div class="body"><ul>
-          <li><b>Your coding agents in terminal tabs,</b> each picking its conversation up where it was left.</li>
-          <li><b>Status at a glance:</b> working, waiting for you, idle. Notifications that don't flood.</li>
-          <li><b>Spend per project and worktree,</b> worked out from the agents' own logs on your computer.</li>
-        </ul></div>
-      </div>
-      <div class="win feat">
-        <div class="title"><i class="box"></i><span>Around the work</span></div>
-        <div class="body"><ul>
-          <li><b>A project dashboard</b> with the apps in each folder and their dev servers: start, stop, ports.</li>
-          <li><b>A menu-bar monitor</b> of everything running, and the disk space developer tools left behind.</li>
-          <li><b>Import your projects</b> from VS Code, Cursor, JetBrains, Zed, Sublime, SourceTree, Local, Herd, DDEV and more, or scan any folder. You pick what comes in.</li>
-        </ul></div>
+<section id="tray" class="spot">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Menu bar</div>
+      <h2>Every dev server on your computer, one click away.</h2>
+      <p class="sub">A menu-bar list of everything listening on a port: which project it belongs to, how long it has run and what it uses. Open one in the browser, look inside its processes, or stop the ones you forgot.</p>
+      <div class="notes">
+        <div><b>Forgotten servers, found.</b> Select several and stop them together; the list says how much memory you get back.</div>
+        <div><b>Start them from Parcel</b> too: each project's dashboard knows its dev commands and ports.</div>
       </div>
     </div>
-    <div class="agents" aria-label="Agents Parcel runs">
-      <span class="lead">Runs:</span>
-      <span>Claude Code</span><span>Codex</span><span>Gemini</span><span>OpenCode</span><span>Copilot</span><span>Cursor</span><span>Droid</span><span>Qwen Code</span><span>Kimi</span><span>Grok</span><span>Antigravity</span><span>Kiro</span>
+    <div class="tray-shot">
+      <img src="img/tray.webp" alt="Parcel's menu-bar list: local servers with their ports, uptime, memory and CPU" width="839" height="605" loading="lazy">
     </div>
   </div>
 </section>
 
-<section id="phone">
+<section id="care">
   <div class="wrap">
-    <div class="label">Phone companion</div>
-    <h2>Your own server, nobody in the middle.</h2>
-    <p class="sub">Answer your agents from your phone through a small relay that <em>you</em> run. There is no hosted service, no account and no default address.</p>
-    <div class="cols">
-      <div class="win">
-        <div class="title"><i class="box"></i><span>relay.txt</span></div>
-        <div class="body">
-<pre class="ascii">┌────────────┐      ┌────────────┐      ┌────────────┐
-│ your Mac   │─────▶│ your relay │◀─────│ your phone │
-│            │      │            │      │            │
-│ Parcel     │      │ sees only  │      │ prompts &amp;  │
-│ holds key  │      │ ciphertext │      │ holds key  │
-└────────────┘      └────────────┘      └────────────┘
-
-<span class="k">AES-256-GCM, end to end.</span>
-<span class="d">Both sides connect out; nothing listens on your Mac.</span></pre>
-        </div>
+    <div class="eyebrow">Handle with care</div>
+    <h2>Your projects stay yours.</h2>
+    <div class="care">
+      <div>
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20s6-10 16-10 16 10 16 10-6 10-16 10S4 20 4 20z"/><circle cx="20" cy="20" r="4"/><path d="M6 34L34 6"/></svg>
+        <b>No tracking</b><span>No telemetry, no analytics. Parcel doesn't report on you.</span>
       </div>
-      <div class="aside">
-        <ul class="checks">
-          <li><b>End-to-end encrypted.</b> The key lives on your computer and your phone only.</li>
-          <li><b>Nothing listens on your Mac.</b> Both sides connect out to the relay.</li>
-          <li><b>One small program that keeps no data.</b> Nobody can read the traffic, switch it off or put a price on it.</li>
-        </ul>
-        <a class="btn" href="https://github.com/parcelrs/parcel/blob/main/relay/README.md">Relay setup guide →</a>
+      <div>
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="14" r="6"/><path d="M8 34c1.5-7 6-10 12-10s10.5 3 12 10M6 34L34 6"/></svg>
+        <b>No account</b><span>Download it and use it. Nothing to sign up for.</span>
+      </div>
+      <div>
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="18" width="22" height="16" rx="3"/><path d="M14 18v-5a6 6 0 0 1 12 0v5M20 25v3"/></svg>
+        <b>Passwords, your call</b><span>Saved only if you choose. Server keys are checked.</span>
+      </div>
+      <div>
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="28" height="11" rx="3"/><rect x="6" y="23" width="28" height="11" rx="3"/><path d="M12 11.5h.01M12 28.5h.01"/></svg>
+        <b>Your own relay</b><span>The phone link runs on your server, encrypted end to end.</span>
+      </div>
+      <div>
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4l13 5v10c0 8-5.5 14-13 17C12.5 33 7 27 7 19V9z"/><path d="M14 20l4 4 8-8"/></svg>
+        <b>Signed updates</b><span>Every update is signed and checked before it installs.</span>
       </div>
     </div>
-  </div>
-</section>
-
-<section id="privacy">
-  <div class="wrap">
-    <div class="label">Privacy</div>
-    <h2>No telemetry. No account.</h2>
-    <p class="sub">Parcel never reads another app's sign-in or token. This is every place it talks to:</p>
-    <div style="overflow-x:auto; padding: 0 6px 6px 0">
-      <table class="tbl">
-        <thead><tr><th>What</th><th>Why</th></tr></thead>
-        <tbody>
-          <tr><td>Your servers</td><td>SFTP / FTP / SSH, the ones you set up</td></tr>
-          <tr><td>GitHub</td><td>Pull requests, checks and releases, through <code>gh</code> and the API</td></tr>
-          <tr><td>Parcel's GitHub releases</td><td>The signed update manifest and downloads</td></tr>
-          <tr><td>npm and the agents' release pages</td><td>Update notices for the CLI tools you have installed</td></tr>
-          <tr><td><code>models.dev</code></td><td>Model prices, for spend</td></tr>
-          <tr><td>Your relay, if you set one up</td><td>The phone companion</td></tr>
-        </tbody>
+    <details class="talks">
+      <summary>Every address Parcel talks to</summary>
+      <table>
+        <tr><td>Your servers</td><td>The ones you add, over SFTP / FTP / SSH</td></tr>
+        <tr><td>GitHub</td><td>Pull requests, checks and Parcel's own signed updates</td></tr>
+        <tr><td>npm and the agents' release pages</td><td>Update notices for the tools you have installed</td></tr>
+        <tr><td><code>models.dev</code></td><td>AI model prices, to show what agents cost</td></tr>
+        <tr><td>Your relay, if you set one up</td><td>The phone companion</td></tr>
       </table>
-    </div>
+    </details>
   </div>
 </section>
 
-<section id="install">
+<div class="get" id="get">
   <div class="wrap">
-    <div class="label">Install</div>
-    <h2>Build it from source.</h2>
-    <p class="sub">Prebuilt, signed releases are coming soon. Until then you need <a href="https://rustup.rs">Rust</a> 1.85 or newer.</p>
+    <h2>Get Parcel.</h2>
+    <p class="sub">Free and open source. Ready-made downloads are coming soon; for now it takes three commands and <a href="https://rustup.rs">Rust</a>.</p>
     <div class="tabs" role="tablist" id="os-tabs">
       <button role="tab" aria-selected="true" data-os="mac">macOS</button>
       <button role="tab" aria-selected="false" data-os="linux">Linux</button>
@@ -366,12 +577,12 @@ footer a:hover { text-decoration: underline; }
       <div class="term"><button class="copy">Copy</button>
 <pre><span class="p">$ </span>git clone https://github.com/parcelrs/parcel.git
 <span class="p">$ </span>cd parcel
-<span class="c"># builds Parcel.app into ~/Applications (or any folder you name)</span>
-<span class="p">$ </span>./scripts/bundle-macos.sh "$HOME/Applications"</pre></div>
+<span class="p">$ </span>./scripts/bundle-macos.sh "$HOME/Applications"
+<span class="c"># Parcel.app is now in your Applications folder</span></pre></div>
     </div>
     <div class="panel" data-os="linux" hidden>
       <div class="term"><button class="copy">Copy</button>
-<pre><span class="c"># Ubuntu: the libraries GPUI builds against</span>
+<pre><span class="c"># Ubuntu: libraries it builds against</span>
 <span class="p">$ </span>sudo apt install build-essential pkg-config libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev libxcb1-dev libvulkan-dev libssl-dev
 <span class="p">$ </span>git clone https://github.com/parcelrs/parcel.git
 <span class="p">$ </span>cd parcel
@@ -383,41 +594,7 @@ footer a:hover { text-decoration: underline; }
 <span class="p">&gt; </span>cd parcel
 <span class="p">&gt; </span>cargo run --release</pre></div>
     </div>
-    <p class="note">macOS is where Parcel is built and tested. Windows and Linux are written for and built in CI, but young: reports and fixes are very welcome.</p>
-  </div>
-</section>
-
-<section id="keys">
-  <div class="wrap">
-    <div class="label">Keyboard</div>
-    <h2>The common path is one key.</h2>
-    <p class="sub">On Windows and Linux, <kbd>⌘</kbd> is <kbd>Ctrl</kbd>.</p>
-    <div class="keys">
-      <div class="key">Search everything <kbd>⌘K</kbd></div>
-      <div class="key">Open folder <kbd>⌘O</kbd></div>
-      <div class="key">New connection <kbd>⌘N</kbd></div>
-      <div class="key">New terminal <kbd>⌘T</kbd></div>
-      <div class="key">Previous / next project <kbd>⌥⌘↑ ⌥⌘↓</kbd></div>
-      <div class="key">Next session waiting for you <kbd>⌥⌘↩</kbd></div>
-      <div class="key">Toggle terminal <kbd>⌃`</kbd></div>
-      <div class="key">Left / right panel <kbd>⌘B ⌥⌘B</kbd></div>
-    </div>
-  </div>
-</section>
-
-<div class="wrap closing">
-  <div class="win">
-    <div class="title"><i class="box"></i><span>README</span></div>
-    <div class="body">
-      <div>
-        <h2>Ship from one place.</h2>
-        <p>Parcel is free and open source under the MIT licence. Issues, ideas and pull requests are welcome.</p>
-      </div>
-      <div class="cta">
-        <a class="btn primary" href="#install">Get Parcel</a>
-        <a class="btn" href="https://github.com/parcelrs/parcel"><svg><use href="#i-github"/></svg>GitHub</a>
-      </div>
-    </div>
+    <p class="note">Made and tested on macOS. Windows and Linux builds are newer; reports are very welcome.</p>
   </div>
 </div>
 
@@ -426,8 +603,8 @@ footer a:hover { text-decoration: underline; }
     <span>Parcel · MIT · © <a href="https://insya.com">Insya</a></span>
     <nav>
       <a href="https://github.com/parcelrs/parcel">GitHub</a>
-      <a href="https://github.com/parcelrs/parcel/issues">Issues</a>
-      <a href="https://github.com/parcelrs/parcel/blob/main/CONTRIBUTING.md">Contributing</a>
+      <a href="https://github.com/parcelrs/parcel/issues">Report a problem</a>
+      <a href="https://github.com/parcelrs/parcel/blob/main/CONTRIBUTING.md">Contribute</a>
       <a href="https://github.com/parcelrs/parcel/blob/main/SECURITY.md">Security</a>
     </nav>
   </div>
@@ -435,6 +612,181 @@ footer a:hover { text-decoration: underline; }
 
 <script>
 (() => {
+  // Barcode for the label: fixed pattern, drawn once.
+  const svg = document.getElementById('barcode');
+  if (svg) {
+    const code = 'PRCL0001MIT';
+    let x = 0, bars = '';
+    for (const ch of code + code) {
+      const n = ch.charCodeAt(0);
+      for (let k = 0; k < 4; k++) {
+        const w = 1 + ((n >> k) & 1) + ((n >> (k + 2)) & 1);
+        if (k % 2 === 0) bars += `<rect x="${x}" y="0" width="${w}" height="44"/>`;
+        x += w + 1;
+      }
+    }
+    svg.setAttribute('viewBox', `0 0 ${x} 44`);
+    svg.innerHTML = bars;
+  }
+
+
+
+  // The packing stage is drawn at 900 px and scaled down to fit.
+  const sw = document.getElementById('stage-wrap'), st = document.getElementById('stage');
+  const fit = () => { const sc = Math.min(1, sw.clientWidth / 900); st.style.setProperty('--s', sc); sw.style.setProperty('--s', sc); };
+  addEventListener('resize', fit); fit();
+
+  // Screens: a sliding pill over the tabs; the picture and its caption follow.
+  const look = document.getElementById('look');
+  if (look) {
+    const seg = look.querySelector('.seg'), pill = seg.querySelector('.seg-pill'), tabs = [...seg.querySelectorAll('button')];
+    const imgs = [...look.querySelectorAll('.frames img')], cap = document.getElementById('look-cap');
+    let cur = 0;
+    const place = () => { const b = tabs[cur]; pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft}px)`; };
+    const pick = k => {
+      cur = k;
+      tabs.forEach((t, i) => t.setAttribute('aria-selected', i === k));
+      imgs.forEach((im, i) => im.classList.toggle('on', i === k));
+      cap.textContent = imgs[k].dataset.cap;
+      place();
+      const b = tabs[k]; seg.scrollTo({ left: b.offsetLeft - (seg.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => pick(i)));
+    seg.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const k = (cur + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length; pick(k); tabs[k].focus(); } });
+    addEventListener('resize', place); if (document.fonts) document.fonts.ready.then(place); place();
+  }
+
+  // ---- Motion ----
+  if (document.documentElement.classList.contains('motion')) {
+    // Split headings into words so they can come in one by one.
+    document.querySelectorAll('h1, h2').forEach(h => {
+      const walk = node => [...node.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(part => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.append(part); return; }
+            const w = document.createElement('span'); w.className = 'w fx'; w.textContent = part; frag.append(w);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) walk(n);
+      });
+      walk(h);
+    });
+
+    // Groups that come in together, staggered.
+    const groups = [
+      ['.hero', '.what, h1 .w, .lede, .stage .card, .cta, .fine'],
+      ...[...document.querySelectorAll('section, .get')].map(el => [el, '.eyebrow, h2 .w, .sub, .notes > div, .manifest .item, .care > div, details.talks, .tabs, .panel:not([hidden]), .note']),
+    ];
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.querySelectorAll('.fx').forEach(el => el.classList.add('in'));
+      io.unobserve(e.target);
+    }), { rootMargin: '0px 0px -12% 0px' });
+    groups.forEach(([root, sel]) => {
+      const r = typeof root === 'string' ? document.querySelector(root) : root;
+      r.querySelectorAll(sel).forEach((el, i) => { el.classList.add('fx'); el.style.setProperty('--i', i); });
+      io.observe(r);
+    });
+
+
+    // Packing: the five tools drop into a parcel, the flaps close, tape, label.
+    const stage = document.getElementById('stage'), packed = document.getElementById('packed');
+    const cardsEl = [...stage.querySelectorAll('.card')], itemsEl = [...stage.querySelectorAll('.pk')];
+    const bumpEl = stage.querySelector('.bump');
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const startT = k => `translate3d(${(k - 2) * 5}px, -170px, ${(k - 2) * 24}px)`;
+    const endT = k => `translate3d(${(k - 2) * 5}px, ${46 - k * 9}px, ${(k - 2) * 24}px)`;
+    const bump = () => bumpEl.animate([{ transform: 'none' }, { transform: 'translateY(5px) scaleY(.985)' }, { transform: 'none' }], { duration: 280, easing: 'ease-out' });
+    const reset = () => {
+      stage.classList.remove('sides', 'tops', 'taped', 'labeled', 'done');
+      packed.classList.remove('show');
+      cardsEl.forEach(c => { c.style.visibility = ''; });
+      itemsEl.forEach((it, k) => { it.getAnimations().forEach(a => a.cancel()); it.style.transform = startT(k); it.style.opacity = 0; });
+    };
+    const fly = async k => {
+      const card = cardsEl[k], it = itemsEl[k];
+      const a = card.getBoundingClientRect(), b = it.getBoundingClientRect();
+      const clone = card.cloneNode(true);
+      clone.classList.add('flying');
+      Object.assign(clone.style, { left: a.left + scrollX + 'px', top: a.top + scrollY + 'px', width: a.width + 'px', margin: 0, transformOrigin: '50% 50%' });
+      document.body.append(clone);
+      card.style.visibility = 'hidden';
+      const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+      const sc = Math.max(.5, b.width / a.width), tilt = (k - 2) * -5;
+      it.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 430, fill: 'forwards' });
+      await clone.animate([
+        { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${dx * .5}px, ${Math.min(dy * .5, 0) - 40}px) scale(${(1 + sc) / 2}) rotate(${tilt}deg)`, opacity: 1, offset: .55 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${sc}) rotate(0deg)`, opacity: 0 },
+      ], { duration: 640, easing: 'cubic-bezier(.4,0,.2,1)' }).finished;
+      clone.remove();
+      it.style.opacity = 1;
+      await it.animate([{ transform: startT(k) }, { transform: endT(k) }], { duration: 420, easing: 'cubic-bezier(.55,0,.9,.4)', fill: 'forwards' }).finished;
+      bump();
+    };
+    let running = false;
+    const play = async () => {
+      if (running) return; running = true;
+      reset();
+      await wait(250);
+      const drops = [];
+      for (let k = 0; k < cardsEl.length; k++) { drops.push(fly(k)); await wait(300); }
+      await Promise.all(drops);
+      await wait(180);
+      stage.classList.add('sides'); await wait(420);
+      stage.classList.add('tops'); await wait(520);
+      stage.classList.add('taped'); await wait(780);
+      stage.classList.add('labeled'); bump(); await wait(380);
+      stage.classList.add('done'); packed.classList.add('show');
+      running = false;
+    };
+    reset();
+    const t0 = performance.now();
+    new IntersectionObserver(([e], obs) => {
+      if (!e.isIntersecting) return;
+      obs.disconnect();
+      setTimeout(play, Math.max(0, 1300 - (performance.now() - t0)));
+    }, { threshold: .4 }).observe(stage);
+    document.getElementById('repack').addEventListener('click', play);
+
+    // Accounts: the automatic switch's notice comes and goes.
+    const pops = document.getElementById('pops');
+    if (pops) {
+      const loop = async () => { await wait(1200); pops.classList.add('toasted'); await wait(4200); pops.classList.remove('toasted'); await wait(1600); loop(); };
+      new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { obs.disconnect(); loop(); } }, { threshold: .4 }).observe(pops);
+    }
+
+    // Screenshot: tilted back, flattens as it scrolls up; the label sticks on when it is flat.
+    const img = document.querySelector('.shot img.app'), label = document.querySelector('.label');
+    let ticking = false;
+    const tilt = () => {
+      ticking = false;
+      const r = img.getBoundingClientRect(), vh = innerHeight;
+      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * .75)));
+      const e = 1 - Math.pow(1 - p, 3);
+      img.style.setProperty('--tilt', (22 * (1 - e)).toFixed(2) + 'deg');
+      img.style.setProperty('--sc', (0.92 + 0.08 * e).toFixed(4));
+      if (label && e > .97) label.classList.add('in');
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(tilt); } }, { passive: true });
+    addEventListener('resize', tilt);
+    tilt();
+
+    // Tracking: light the steps from "Picked up" to "Delivered".
+    const track = document.querySelector('.track');
+    const steps = [...track.querySelectorAll('li')].reverse();
+    new IntersectionObserver(([e], obs) => {
+      if (!e.isIntersecting) return;
+      obs.disconnect();
+      steps.forEach((li, k) => setTimeout(() => {
+        li.classList.add('lit');
+        if (k === steps.length - 1) track.classList.add('arrived');
+      }, 300 + k * 420));
+    }, { threshold: .5 }).observe(track);
+  }
+
   // OS tabs: start on the visitor's system.
   const btns = [...document.querySelectorAll('#os-tabs button')];
   const pick = os => {
