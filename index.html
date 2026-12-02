@@ -83,9 +83,9 @@ code { font: .88em var(--mono); background: var(--bg-2); padding: 1px 5px; borde
 
 /* Hero */
 .hero { padding: 40px 0 0; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: center; min-height: calc(100vh - 64px - 40px); min-height: calc(100svh - 104px); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: center; min-height: calc(100vh - 64px - 40px); min-height: calc(100svh - 104px); }
 .hero-copy { text-align: left; }
-.hero-copy h1 { margin: 0; max-width: 13ch; font-size: clamp(38px, 4.4vw, 60px); }
+.hero-copy h1 { margin: 0; max-width: 12ch; font-size: clamp(44px, 5.6vw, 80px); line-height: .98; }
 .hero-copy .lede { margin: 22px 0 0; max-width: 34em; }
 .hero-copy .cta { justify-content: flex-start; }
 .hero-art { min-width: 0; }
@@ -210,7 +210,7 @@ footer a:hover { color: var(--ink); }
 .card.flying { position: absolute; z-index: 60; pointer-events: none; box-shadow: 0 16px 30px -16px rgba(0,0,0,.35); }
 .lift, .bump { position: absolute; inset: 0; transform-style: preserve-3d; }
 .lift { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
-.scene { position: absolute; left: 450px; top: 330px; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(-32deg); }
+.scene { position: absolute; left: 450px; top: 330px; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(-32deg) scale3d(1.32, 1.32, 1.32); }
 .scene > div { position: absolute; left: 0; top: 0; }
 .face, .flap { border: 1.5px solid rgba(90,55,20,.32); }
 .f-front { width: 240px; height: 150px; margin: -75px 0 0 -120px; transform: translateZ(85px); background: linear-gradient(180deg, #dcaa6c, #cf9a5b); }
@@ -299,6 +299,13 @@ footer a:hover { color: var(--ink); }
 /* ---- Motion (only with .motion: JS on and motion allowed) ---- */
 .motion .fx { opacity: 0; filter: blur(10px); transform: translateY(14px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), filter .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i, 0) * 45ms + var(--d, 0ms)); }
 .motion .fx.in { opacity: 1; filter: none; transform: none; }
+.motion .rise { opacity: 0; transform: translateY(48px) scale(.97); transition: opacity 1s cubic-bezier(.2,.7,.2,1), transform 1.1s cubic-bezier(.2,.7,.2,1); }
+.motion .rise.in { opacity: 1; transform: none; }
+/* Numbers that roll in like a till: each digit is a strip of 0-9 twice over. */
+.roll { display: inline-flex; vertical-align: baseline; line-height: 1.15; height: 1.15em; overflow: hidden; }
+.roll .dg { display: block; }
+.roll .dg i { display: block; font-style: normal; height: 1.15em; }
+.roll .dg { transition: transform 1.5s cubic-bezier(.16,.84,.24,1); transition-delay: calc(var(--d, 0) * 90ms); }
 .motion h1 .w, .motion h2 .w { display: inline-block; white-space: pre; }
 .motion .shot { perspective: 1600px; }
 .motion .shot img.app { transform-origin: 50% 0; will-change: transform; transform: rotateX(var(--tilt, 0deg)) scale(var(--sc, 1)); }
@@ -348,7 +355,7 @@ footer a:hover { color: var(--ink); }
   <div class="wrap">
    <div class="hero-grid">
     <div class="hero-copy">
-    <div class="what">Free desktop app for developers · Mac, Windows, Linux</div>
+    <div class="what">Free &amp; open source · Now in beta</div>
     <h1>Your code, servers and deploys in one app.</h1>
     <p class="lede">See what changed, upload it to your server or deploy it to the cloud, and let AI coding agents help, all in one window. No more jumping between five programs.</p>
 
@@ -417,11 +424,11 @@ footer a:hover { color: var(--ink); }
     <div class="track glow">
       <header><b>acme-store · checkout-apple-pay</b><span class="ok">● Delivered</span></header>
       <ol>
-        <li class="done"><time>12:04</time><i class="dot"></i><div><b>Delivered</b><span>Deployed to Production</span><div class="who">Vercel · acme-store.com</div></div></li>
-        <li><time>12:01</time><i class="dot"></i><div><b>Out for delivery</b><span>Merged into main</span></div></li>
-        <li><time>11:52</time><i class="dot"></i><div><b>Cleared customs</b><span>All checks passed</span><div class="who">an agent fixed 1 failing test</div></div></li>
-        <li><time>11:40</time><i class="dot"></i><div><b>In transit</b><span>Pull request #128 opened</span></div></li>
-        <li><time>11:38</time><i class="dot"></i><div><b>Picked up</b><span>Commit “Checkout: Apple Pay button”</span><div class="who">7 files changed</div></div></li>
+        <li class="done"><time><span class="roll">12:04</span></time><i class="dot"></i><div><b>Delivered</b><span>Deployed to Production</span><div class="who">Vercel · acme-store.com</div></div></li>
+        <li><time><span class="roll">12:01</span></time><i class="dot"></i><div><b>Out for delivery</b><span>Merged into main</span></div></li>
+        <li><time><span class="roll">11:52</span></time><i class="dot"></i><div><b>Cleared customs</b><span>All checks passed</span><div class="who">an agent fixed 1 failing test</div></div></li>
+        <li><time><span class="roll">11:40</span></time><i class="dot"></i><div><b>In transit</b><span>Pull request #128 opened</span></div></li>
+        <li><time><span class="roll">11:38</span></time><i class="dot"></i><div><b>Picked up</b><span>Commit “Checkout: Apple Pay button”</span><div class="who">7 files changed</div></div></li>
       </ol>
     </div>
   </div>
@@ -432,15 +439,15 @@ footer a:hover { color: var(--ink); }
     <div class="eyebrow">What's inside</div>
     <h2>Everything a project needs, in the box.</h2>
     <div class="manifest">
-      <div class="item"><div class="q">1×</div><div class="n">Server connections</div><div class="d">SFTP, FTP and FTPS. Upload only what changed, edit files on the server, drag and drop.</div></div>
-      <div class="item"><div class="q">11×</div><div class="n">Deploy targets</div><div class="d">Found in your project folders automatically, with their environments and commands.</div></div>
-      <div class="item"><div class="q">1×</div><div class="n">Changes and history</div><div class="d">Every changed file side by side. Undo a single line, a file or a whole commit.</div></div>
-      <div class="item"><div class="q">12×</div><div class="n">AI coding agents</div><div class="d">Claude Code, Codex, Gemini, Copilot, Cursor and more, in tabs. See who is working and who is waiting for you.</div></div>
-      <div class="item"><div class="q">1×</div><div class="n">Project dashboard</div><div class="d">The apps in each folder and their dev servers: start, stop, see the port.</div></div>
-      <div class="item"><div class="q">1×</div><div class="n">iPhone app</div><div class="d">Answer and start agents from your phone, through a small relay you run yourself.</div></div>
-      <div class="item"><div class="q">1×</div><div class="n">Account switcher</div><div class="d">Plan limits at a glance and one-click switching between your AI accounts.</div></div>
-      <div class="item"><div class="q">1×</div><div class="n">Menu-bar server list</div><div class="d">Every dev server running on your computer, with its project, memory and a stop button.</div></div>
-      <div class="item"><div class="q">1×</div><div class="n">Moving-in kit</div><div class="d">Brings your projects from VS Code, Cursor, JetBrains, Zed and others, and your connections from Transmit, FileZilla, Cyberduck or <code>~/.ssh/config</code>.</div></div>
+      <div class="item"><div class="q"><span class="roll">1×</span></div><div class="n">Server connections</div><div class="d">SFTP, FTP and FTPS. Upload only what changed, edit files on the server, drag and drop.</div></div>
+      <div class="item"><div class="q"><span class="roll">11×</span></div><div class="n">Deploy targets</div><div class="d">Found in your project folders automatically, with their environments and commands.</div></div>
+      <div class="item"><div class="q"><span class="roll">1×</span></div><div class="n">Changes and history</div><div class="d">Every changed file side by side. Undo a single line, a file or a whole commit.</div></div>
+      <div class="item"><div class="q"><span class="roll">12×</span></div><div class="n">AI coding agents</div><div class="d">Claude Code, Codex, Gemini, Copilot, Cursor and more, in tabs. See who is working and who is waiting for you.</div></div>
+      <div class="item"><div class="q"><span class="roll">1×</span></div><div class="n">Project dashboard</div><div class="d">The apps in each folder and their dev servers: start, stop, see the port.</div></div>
+      <div class="item"><div class="q"><span class="roll">1×</span></div><div class="n">iPhone app</div><div class="d">Answer and start agents from your phone, through a small relay you run yourself.</div></div>
+      <div class="item"><div class="q"><span class="roll">1×</span></div><div class="n">Account switcher</div><div class="d">Plan limits at a glance and one-click switching between your AI accounts.</div></div>
+      <div class="item"><div class="q"><span class="roll">1×</span></div><div class="n">Menu-bar server list</div><div class="d">Every dev server running on your computer, with its project, memory and a stop button.</div></div>
+      <div class="item"><div class="q"><span class="roll">1×</span></div><div class="n">Moving-in kit</div><div class="d">Brings your projects from VS Code, Cursor, JetBrains, Zed and others, and your connections from Transmit, FileZilla, Cyberduck or <code>~/.ssh/config</code>.</div></div>
     </div>
   </div>
 </section>
@@ -476,7 +483,7 @@ footer a:hover { color: var(--ink); }
     <div>
       <div class="eyebrow">AI accounts</div>
       <h2>Hit a limit? Parcel switches accounts for you.</h2>
-      <p class="sub">When the account in use reaches 90% of its 5-hour limit or 95% of its week, Parcel moves to the saved account with the most left. The agents that are running carry on: no restart, no lost conversation.</p>
+      <p class="sub">When the account in use reaches <span class="roll">90%</span> of its 5-hour limit or <span class="roll">95%</span> of its week, Parcel moves to the saved account with the most left. The agents that are running carry on: no restart, no lost conversation.</p>
       <div class="notes">
         <div><b>Or switch yourself</b> in one click, with every plan's 5-hour and weekly use and when it resets in view.</div>
         <div><b>Spend per project.</b> What each project and worktree cost, worked out from the agents' own logs on your computer.</div>
@@ -656,7 +663,7 @@ footer a:hover { color: var(--ink); }
 
   // The packing stage is drawn at 900 px and scaled down to fit.
   const sw = document.getElementById('stage-wrap'), st = document.getElementById('stage');
-  const fit = () => { const sc = Math.min(1, sw.clientWidth / 900); st.style.setProperty('--s', sc); sw.style.setProperty('--s', sc); };
+  const fit = () => { const w = sw.clientWidth, sc = w < 700 ? w / 900 : Math.min(1.08, w / 780); st.style.setProperty('--s', sc); sw.style.setProperty('--s', sc); };
   addEventListener('resize', fit); fit();
 
   // Screens: a sliding pill over the tabs; the picture and its caption follow.
@@ -713,6 +720,28 @@ footer a:hover { color: var(--ink); }
       io.observe(r);
     });
 
+
+    // Big pictures rise in as they come into view.
+    const riser = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); riser.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('#look .frames, .pops, .phone-pair, .tray-shot, .track, .get .dl').forEach(el => { el.classList.add('rise'); riser.observe(el); });
+
+    // Numbers roll in like a till when they come into view.
+    const rollers = [...document.querySelectorAll('.roll')];
+    rollers.forEach(r => {
+      const text = r.textContent; r.setAttribute('aria-label', text); r.textContent = '';
+      let d = 0;
+      [...text].forEach(ch => {
+        if (!/\d/.test(ch)) { const t = document.createElement('span'); t.textContent = ch; t.setAttribute('aria-hidden', 'true'); r.append(t); return; }
+        const col = document.createElement('span'); col.className = 'dg'; col.setAttribute('aria-hidden', 'true');
+        for (let k = 0; k < 20; k++) { const i = document.createElement('i'); i.textContent = k % 10; col.append(i); }
+        col.dataset.to = 10 + +ch; col.style.setProperty('--d', d++);
+        r.append(col);
+      });
+    });
+    const spin = r => r.querySelectorAll('.dg').forEach(c => { c.style.transform = `translateY(${-c.dataset.to * 1.15}em)`; });
+    const tracked = new Set([...document.querySelectorAll('.track .roll')]);
+    const roller = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { spin(e.target); roller.unobserve(e.target); } }), { threshold: .6 });
+    rollers.filter(r => !tracked.has(r)).forEach(r => roller.observe(r));
 
     // Packing: the five tools drop into a parcel, the flaps close, tape, label.
     const stage = document.getElementById('stage'), packed = document.getElementById('packed');
@@ -804,7 +833,7 @@ footer a:hover { color: var(--ink); }
       if (!e.isIntersecting) return;
       obs.disconnect();
       steps.forEach((li, k) => setTimeout(() => {
-        li.classList.add('lit');
+        li.classList.add('lit'); const r = li.querySelector('.roll'); if (r) spin(r);
         if (k === steps.length - 1) track.classList.add('arrived');
       }, 300 + k * 420));
     }, { threshold: .5 }).observe(track);
