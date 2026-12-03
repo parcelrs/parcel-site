@@ -27,8 +27,9 @@
   --ink-2: #4b4b4b;
   --ink-3: #8a8a85;
   --rule: #e3e3de;
-  --blue: #1f4fff;
-  --blue-2: #e8eeff;
+  --blue: #d97757;
+  --blue-ink: #b85a3a;
+  --blue-2: #fbece5;
   --orange: #ff5a1f;
   --green: #12a150;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
@@ -37,7 +38,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--sans); }
-a { color: var(--blue); text-underline-offset: 3px; }
+a { color: var(--blue-ink); text-underline-offset: 3px; }
 img { max-width: 100%; height: auto; display: block; }
 .wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
 code { font: .88em var(--mono); background: var(--bg-2); padding: 1px 5px; border-radius: 4px; }
@@ -95,7 +96,7 @@ code { font: .88em var(--mono); background: var(--bg-2); padding: 1px 5px; borde
   .hero-copy h1, .hero-copy .lede { margin-inline: auto; }
   .hero-copy .cta { justify-content: center; }
 }
-.what { display: inline-block; font: 600 13px/1 var(--mono); letter-spacing: .04em; color: var(--blue); background: var(--blue-2); padding: 7px 12px; border-radius: 999px; margin-bottom: 22px; }
+.what { display: inline-block; font: 600 13px/1 var(--mono); letter-spacing: .04em; color: var(--blue-ink); background: var(--blue-2); padding: 7px 12px; border-radius: 999px; margin-bottom: 22px; }
 h1 { font: 800 clamp(38px, 5.6vw, 70px)/1.04 var(--sans); letter-spacing: -.035em; margin: 0 auto; max-width: 17ch; text-wrap: balance; }
 .lede { text-wrap: balance; font-size: clamp(18px, 2.1vw, 21px); color: var(--ink-2); max-width: 720px; margin: 22px auto 0; }
 
@@ -175,17 +176,17 @@ details.talks td:first-child { color: var(--ink); font-weight: 600; width: 40%; 
 .get a { color: #fff; }
 .tabs { display: inline-flex; gap: 4px; padding: 4px; background: rgba(255,255,255,.14); border-radius: 999px; margin: 32px 0 14px; }
 .tabs button { border: 0; background: none; color: rgba(255,255,255,.85); font: 600 14px/1 var(--sans); padding: 9px 16px; border-radius: 999px; cursor: pointer; }
-.tabs button[aria-selected="true"] { background: #fff; color: var(--blue); }
-.term { position: relative; background: #0d1530; border-radius: 14px; }
-.term pre { margin: 0; padding: 24px; font: 14.5px/1.8 var(--mono); color: #e6ebff; overflow-x: auto; }
-.term .p { color: #7f9bff; user-select: none; }
-.term .c { color: #7d86a6; }
+.tabs button[aria-selected="true"] { background: #fff; color: var(--blue-ink); }
+.term { position: relative; background: #1f1a17; border-radius: 14px; }
+.term pre { margin: 0; padding: 24px; font: 14.5px/1.8 var(--mono); color: #f3ece7; overflow-x: auto; }
+.term .p { color: #e89a7c; user-select: none; }
+.term .c { color: #8f857e; }
 .term .copy { position: absolute; top: 12px; right: 12px; border: 0; background: rgba(255,255,255,.12); color: #fff; font: 600 13px/1 var(--sans); padding: 8px 12px; border-radius: 999px; cursor: pointer; }
 .term .copy:hover { background: rgba(255,255,255,.22); }
 .panel[hidden] { display: none; }
 .get .note { color: rgba(255,255,255,.75); font-size: 14px; margin-top: 16px; }
 .get .dl { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; margin-top: 30px; }
-.btn.white { background: #fff; color: var(--blue); border-color: #fff; }
+.btn.white { background: #fff; color: var(--blue-ink); border-color: #fff; }
 .btn.white:hover { background: rgba(255,255,255,.88); }
 .get .dl-meta { font: 13px/1.4 var(--mono); color: rgba(255,255,255,.8); }
 .get .first-open { margin-top: 18px; max-width: 640px; font-size: 15px; line-height: 1.55; color: rgba(255,255,255,.85); }
@@ -239,7 +240,7 @@ footer a:hover { color: var(--ink); }
 .pk { width: 150px; height: 46px; margin: -23px 0 0 -75px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #fff; border: 1.5px solid var(--rule); border-radius: 10px; font: 600 14px/1 var(--sans); opacity: 0; }
 .pk svg { width: 18px; height: 18px; color: var(--ink-2); flex: none; }
 .packed { text-align: center; margin: 6px 0 0; font-size: 15px; color: var(--ink-2); }
-.packed button { margin-left: 8px; border: 0; background: none; color: var(--blue); font: inherit; cursor: pointer; padding: 0; }
+.packed button { margin-left: 8px; border: 0; background: none; color: var(--blue-ink); font: inherit; cursor: pointer; padding: 0; }
 .packed button:hover { text-decoration: underline; }
 /* Motion: the parcel starts open and empty, the steps below close it. */
 .motion .stage:not(.sides) .fl-l { --a: -26deg; }
@@ -253,11 +254,55 @@ footer a:hover { color: var(--ink); }
 .motion .packed.show { opacity: 1; transform: none; }
 .motion .stage.done ~ .packed { opacity: 1; }
 
+/* Second opinion: two agents side by side, the review handed across */
+.duo { position: relative; border-radius: 16px; background: #fbfbf9; border: 1.5px solid var(--rule); box-shadow: 0 30px 70px -36px rgba(17,17,17,.4); overflow: hidden; font: 12.5px/1.55 var(--mono); }
+.duo .bar { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-bottom: 1.5px solid var(--rule); background: #fff; }
+.duo .bar i { width: 10px; height: 10px; border-radius: 50%; background: #e2e2dc; }
+.duo .bar .tab { margin-left: 10px; display: flex; align-items: center; gap: 6px; font: 600 12.5px/1 var(--sans); color: var(--ink-2); padding: 6px 10px; border-radius: 7px; }
+.duo .bar .tab.on { color: var(--ink); background: var(--bg-2); }
+.duo .bar .tab .mk, .duo .pane h5 .mk { width: 16px; height: 16px; border-radius: 4px; display: inline-grid; place-items: center; font: 800 10px/1 var(--mono); color: #fff; }
+.mk.cc { background: #d97757; } .mk.cx { background: #111; }
+.duo .panes { display: grid; grid-template-columns: 1fr 0fr; min-height: 340px; transition: grid-template-columns .55s cubic-bezier(.3,1.25,.5,1); }
+.duo.two .panes { grid-template-columns: 1fr 1fr; }
+.duo .pane { position: relative; min-width: 0; overflow: hidden; padding: 14px 16px 18px; }
+.duo .pane + .pane { border-left: 1.5px solid var(--rule); background: #fff; }
+.duo .pane h5 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; font: 650 12.5px/1 var(--sans); color: var(--ink-2); white-space: nowrap; }
+.duo .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
+.duo .ln b { color: var(--ink); font-weight: 650; }
+.duo .ln.ok { color: var(--green); }
+.duo .ln.me { color: var(--ink); }
+.duo .ln.dim { color: var(--ink-3); }
+.duo .ln.wrap { white-space: normal; }
+.duo .ln.hit { background: #fff4ee; border-radius: 6px; padding: 2px 6px; margin: 2px -6px; white-space: normal; color: var(--ink); }
+.duo .later { display: none; }
+.duo .later.show { display: block; animation: lnIn .35s cubic-bezier(.2,.7,.2,1) both; }
+.duo .bar .tab.later.show { display: flex; }
+html:not(.motion) .duo .panes { grid-template-columns: 1fr 1fr; }
+html:not(.motion) .duo .later { display: block; }
+html:not(.motion) .duo .bar .tab.later { display: flex; }
+html:not(.motion) .duo .corner .c-send { display: inline-flex; }
+@keyframes lnIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.duo .pane h5 .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.duo .corner { margin-left: auto; flex: none; display: flex; gap: 6px; align-items: center; margin-top: -6px; margin-bottom: -6px; font: 600 12px/1 var(--sans); }
+.duo .corner > * { display: none; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 7px; white-space: nowrap; }
+.duo .corner .show { display: inline-flex; animation: lnIn .3s cubic-bezier(.2,.7,.2,1) both; }
+.duo .c-ask { color: var(--ink-2); background: var(--bg-2); }
+.duo .c-ask.press { background: #e6e6e0; transform: scale(.96); transition: transform .12s, background .12s; }
+.duo .c-work { color: var(--ink-3); }
+.duo .c-work::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #d0d0ca; border-top-color: var(--ink-3); animation: dspin .8s linear infinite; }
+@keyframes dspin { to { transform: rotate(360deg); } }
+.duo .c-send { color: var(--ink); background: #fff; border: 1.5px solid var(--rule); }
+.duo .c-send.press { transform: scale(.96); background: var(--bg-2); transition: transform .12s, background .12s; }
+.duo .c-sent { color: var(--green); }
+.duo .parcel { position: absolute; left: 0; top: 0; z-index: 3; width: 34px; height: 26px; border-radius: 5px; background: #c8915a; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12), 0 8px 16px -8px rgba(0,0,0,.5); opacity: 0; pointer-events: none; }
+.duo .parcel::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 7px; margin-left: -3.5px; background: rgba(255,226,150,.85); }
+@media (max-width: 700px) { .duo.two .panes { grid-template-columns: 1fr; } .duo .pane + .pane { border-left: 0; border-top: 1.5px solid var(--rule); } .duo .panes { min-height: 0; } }
+
 /* ---- Running gradient border ---- */
 @property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .glow { position: relative; }
 .glow::after { content: ""; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: conic-gradient(from var(--ang), transparent 0 62%, rgba(31,79,255,.0) 64%, #1f4fff 78%, #8fb0ff 84%, rgba(255,90,31,.9) 88%, transparent 94%);
+  background: conic-gradient(from var(--ang), transparent 0 62%, rgba(217,119,87,0) 64%, #d97757 78%, #f2b9a1 84%, rgba(255,90,31,.9) 88%, transparent 94%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin 5s linear infinite; }
 @keyframes spin { to { --ang: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .glow::after { animation: none; opacity: .5; } }
@@ -281,7 +326,7 @@ footer a:hover { color: var(--ink); }
 .phone .seg span.a { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
 .phone .ag { margin: 0 12px 8px; background: #fff; border-radius: 14px; padding: 11px 13px; font-size: 13px; }
 .phone .ag .t { display: flex; align-items: center; gap: 7px; font-weight: 650; font-size: 14px; }
-.phone .ag .t i { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex: none; }
+.phone .ag .t i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; }
 .phone .ag.wait .t i { background: var(--orange); }
 .phone .ag.idle .t i { background: #c8c8c2; }
 .phone .ag .m { color: var(--ink-3); font-size: 12px; margin-top: 2px; }
@@ -343,6 +388,7 @@ footer a:hover { color: var(--ink); }
       <a href="#track" class="hide-sm">How it ships</a>
       <a href="#box" class="hide-sm">What's inside</a>
       <a href="#look" class="hide-sm">Screens</a>
+      <a href="#second" class="hide-sm">Second opinion</a>
       <a href="#phone" class="hide-sm">iPhone</a>
       <a href="#care" class="hide-sm">Privacy</a>
       <a href="https://github.com/parcelrs/parcel">GitHub</a>
@@ -442,7 +488,7 @@ footer a:hover { color: var(--ink); }
       <div class="item"><div class="q"><span class="roll">1×</span></div><div class="n">Server connections</div><div class="d">SFTP, FTP and FTPS. Upload only what changed, edit files on the server, drag and drop.</div></div>
       <div class="item"><div class="q"><span class="roll">11×</span></div><div class="n">Deploy targets</div><div class="d">Found in your project folders automatically, with their environments and commands.</div></div>
       <div class="item"><div class="q"><span class="roll">1×</span></div><div class="n">Changes and history</div><div class="d">Every changed file side by side. Undo a single line, a file or a whole commit.</div></div>
-      <div class="item"><div class="q"><span class="roll">12×</span></div><div class="n">AI coding agents</div><div class="d">Claude Code, Codex, Gemini, Copilot, Cursor and more, in tabs. See who is working and who is waiting for you.</div></div>
+      <div class="item"><div class="q"><span class="roll">12×</span></div><div class="n">AI coding agents</div><div class="d">Claude Code, Codex, Gemini, Copilot, Cursor and more, in tabs. See who is working and who is waiting for you, and let one review another's work.</div></div>
       <div class="item"><div class="q"><span class="roll">1×</span></div><div class="n">Project dashboard</div><div class="d">The apps in each folder and their dev servers: start, stop, see the port.</div></div>
       <div class="item"><div class="q"><span class="roll">1×</span></div><div class="n">iPhone app</div><div class="d">Answer and start agents from your phone, through a small relay you run yourself.</div></div>
       <div class="item"><div class="q"><span class="roll">1×</span></div><div class="n">Account switcher</div><div class="d">Plan limits at a glance and one-click switching between your AI accounts.</div></div>
@@ -474,6 +520,49 @@ footer a:hover { color: var(--ink); }
       <img src="img/deploy.webp" alt="A Next.js app's page: the server it uploads to, deploy to preview or production, its scripts" width="2000" height="1265" loading="lazy" data-cap="Each app knows how it ships: upload over SFTP, deploy a preview or production, run its scripts.">
       <img src="img/history.webp" alt="History: commits of main and two worktrees" width="2000" height="1265" loading="lazy" data-cap="History of every branch and worktree, beside the agents working in them.">
       <img src="img/connections.webp" alt="Connections: FTPS and SFTP servers for every project and per project" width="2000" height="1265" loading="lazy" data-cap="Your servers for every project, and the ones a project brings in its .vscode/sftp.json.">
+    </div>
+  </div>
+</section>
+
+<section id="second" class="spot rev">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Second opinion</div>
+      <h2>One agent writes. Another one checks.</h2>
+      <p class="sub">When Claude Code finishes, one click asks Codex to review what it just did: what it was asked, what it says it did and the diff. The review goes back to Claude Code to fix, when you say so.</p>
+      <div class="notes">
+        <div><b>A fresh pair of eyes from another model.</b> Codex, Antigravity, Gemini or any agent you have reviews the work in a tab beside it. It reads; it doesn't edit.</div>
+        <div><b>You pass the note.</b> <em>Send to Claude Code</em> hands the review over now, or as soon as Claude Code is free. Agents never talk in a loop behind your back.</div>
+        <div><b>Agents can read each other.</b> From any Parcel terminal, <code>parcel read codex --reply</code> prints another agent's last answer, and <code>parcel ls</code> lists them all.</div>
+      </div>
+      <div class="chip-row"><span>Claude Code</span><span>Codex</span><span>Antigravity</span><span>any pair</span></div>
+    </div>
+    <div class="duo" id="duo" aria-label="Claude Code finishes a CSV import; Codex reviews it and finds two bugs; the review is sent back and Claude Code fixes them">
+      <div class="bar"><i></i><i></i><i></i><span class="tab on"><span class="mk cc">✻</span>CSV import</span><span class="tab t-cx later"><span class="mk cx">&gt;_</span>Second opinion</span></div>
+      <div class="panes">
+        <div class="pane" id="duo-cc">
+          <h5><span class="mk cc">✻</span><span class="nm">Claude Code</span><span class="corner"><span class="c-ask">◎ Second opinion ▾</span><span class="c-work">Codex is reviewing</span><span class="c-send">Send to Claude Code ↵</span><span class="c-sent">✓ Sent</span></span></h5>
+          <div class="ln me">&gt; Add CSV import: <b>ledger import statement.csv</b></div>
+          <div class="ln">⏺ Write(src/csv_import.rs)</div>
+          <div class="ln">⏺ Bash(cargo test)</div>
+          <div class="ln ok">&nbsp;&nbsp;⎿ 3 passed</div>
+          <div class="ln">⏺ Done: each row is a transaction.</div>
+          <div class="later l-back ln me" style="margin-top:10px">&gt; A second opinion from Codex…</div>
+          <div class="later l-back2 ln">⏺ Codex is right on both. Fixing.</div>
+          <div class="later l-back3 ln">⏺ Update(src/csv_import.rs)</div>
+          <div class="later l-back4 ln ok">&nbsp;&nbsp;⎿ 5 passed</div>
+        </div>
+        <div class="pane" id="duo-cx">
+          <h5><span class="mk cx">&gt;_</span>Codex · reviewing</h5>
+          <div class="later l-cx1 ln">• Ran parcel read claude --reply</div>
+          <div class="later l-cx2 ln">• Ran git diff --stat</div>
+          <div class="later l-cx3 ln dim">&nbsp;&nbsp;└ src/csv_import.rs | 58 +++</div>
+          <div class="later l-cx4 ln me" style="margin-top:8px">• Two problems, most serious first:</div>
+          <div class="later l-cx5 ln hit">1. csv_import.rs:14 unwrap() panics on an empty statement</div>
+          <div class="later l-cx6 ln hit">2. csv_import.rs:22 splits “Acme, Inc.” into two columns</div>
+        </div>
+      </div>
+      <div class="parcel" aria-hidden="true"></div>
     </div>
   </div>
 </section>
@@ -723,7 +812,7 @@ footer a:hover { color: var(--ink); }
 
     // Big pictures rise in as they come into view.
     const riser = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); riser.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
-    document.querySelectorAll('#look .frames, .pops, .phone-pair, .tray-shot, .track, .get .dl').forEach(el => { el.classList.add('rise'); riser.observe(el); });
+    document.querySelectorAll('#look .frames, .pops, .phone-pair, .tray-shot, .track, .duo, .get .dl').forEach(el => { el.classList.add('rise'); riser.observe(el); });
 
     // Numbers roll in like a till when they come into view.
     const rollers = [...document.querySelectorAll('.roll')];
@@ -808,6 +897,42 @@ footer a:hover { color: var(--ink); }
     if (pops) {
       const loop = async () => { await wait(1200); pops.classList.add('toasted'); await wait(4200); pops.classList.remove('toasted'); await wait(1600); loop(); };
       new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { obs.disconnect(); loop(); } }, { threshold: .4 }).observe(pops);
+    }
+
+    // Second opinion: Claude Code finishes, Codex reviews, the review is handed back like a parcel.
+    const duo = document.getElementById('duo');
+    if (duo) {
+      const q = sel => duo.querySelector(sel), all = sel => [...duo.querySelectorAll(sel)];
+      const corner = name => all('.corner > *').forEach(el => el.classList.toggle('show', el.classList.contains(name)));
+      const show = (sel, on = true) => all(sel).forEach(el => el.classList.toggle('show', on));
+      const press = async sel => { const el = q(sel); el.classList.add('press'); await wait(160); el.classList.remove('press'); };
+      const fly = async () => {
+        const box = duo.getBoundingClientRect(), a = q('.c-send').getBoundingClientRect(), b = q('#duo-cc .l-back').getBoundingClientRect();
+        const pk = q('.parcel');
+        const from = [a.left - box.left + a.width / 2 - 17, a.top - box.top + 30], to = [Math.max(20, b.left - box.left + 40), b.top - box.top - 4];
+        await pk.animate([
+          { opacity: 0, transform: `translate(${from[0]}px, ${from[1]}px) scale(.6)` },
+          { opacity: 1, transform: `translate(${from[0]}px, ${from[1] - 14}px) scale(1) rotate(-6deg)`, offset: .18 },
+          { opacity: 1, transform: `translate(${(from[0] + to[0]) / 2}px, ${Math.min(from[1], to[1]) - 70}px) rotate(8deg)`, offset: .6 },
+          { opacity: 0, transform: `translate(${to[0]}px, ${to[1]}px) scale(.7)` },
+        ], { duration: 900, easing: 'cubic-bezier(.4,0,.2,1)' }).finished;
+      };
+      const run = async () => {
+        for (;;) {
+          duo.classList.remove('two'); show('.later', false); corner('c-ask');
+          await wait(1800); await press('.c-ask');
+          duo.classList.add('two'); show('.t-cx'); corner('c-work');
+          for (const k of [1, 2, 3, 4, 5, 6]) { await wait(k === 4 ? 1100 : 650); show('.l-cx' + k); }
+          await wait(500); corner('c-send');
+          await wait(1700); await press('.c-send');
+          // The landing spot is measured once it is laid out (it is hidden until now).
+          show('.l-back'); q('.l-back').style.visibility = 'hidden';
+          corner('c-sent'); await fly(); q('.l-back').style.visibility = '';
+          for (const k of [2, 3, 4]) { await wait(700); show('.l-back' + k); }
+          await wait(4200);
+        }
+      };
+      new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { obs.disconnect(); run(); } }, { threshold: .35 }).observe(duo);
     }
 
     // Screenshot: tilted back, flattens as it scrolls up; the label sticks on when it is flat.
